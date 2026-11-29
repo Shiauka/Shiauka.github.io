@@ -183,6 +183,8 @@ draft: false
 - [定期定額自動化：我怎麼讓投資自動發生](/articles/ep23-dca-automation)
 - [券商倒了，你的 0050 會跟著消失嗎？你的股票從來不在券商那裡](/articles/ep56-broker-custody-safety)
 
+下一篇：[台灣 15 年當沖紀錄：今年賺錢的人，明年還賺的三個剩一個](/articles/ep70-day-trading-taiwan-study)
+
 ---
 
 ## 資料來源與注意

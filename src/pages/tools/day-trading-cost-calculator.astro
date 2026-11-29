@@ -1,0 +1,312 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="當沖成本計算機：一來一回多少、股價要動多少才打平"
+  description="當沖一次 50 萬、手續費打幾折、一個月做幾次，一來一回的手續費加證交稅是多少？股價要先往你押的方向走多少才打平？一年下來光成本是多少？填入你的數字一次算出來——對應 EP70。"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-8">
+      <p class="text-brand font-medium text-sm uppercase tracking-wide mb-2">Tools · 對應 EP70</p>
+      <h1 class="text-3xl font-bold mb-3">當沖成本計算機</h1>
+      <p class="text-gray-600 leading-relaxed">
+        當沖每做一趟，買進收一次手續費、賣出再收一次手續費，賣出時還要繳證交稅。<strong>這些錢不管你那一趟賺或賠都要付</strong>，股價得先往你押的方向走一段，才開始有賺。
+        填入每次的金額、你的券商的手續費折數、一週做幾次，看清楚一來一回多少、打平要動多少、一年下來光成本是多少。
+      </p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 bg-gray-50/60">
+      <h2 class="font-semibold text-gray-900 mb-1">你的當沖</h2>
+      <p class="text-xs text-gray-500 mb-4">預設值是影片裡的例子（50 萬、三折、一週兩次），不代表任何建議。<strong>折數與最低收費要填你的券商實際的條件。</strong></p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-sm text-gray-600">每次當沖的成交金額（NT$）</span>
+          <input id="amount" type="text" inputmode="decimal" autocomplete="off" value="500000"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">買進那一邊的金額，可輸入 500000、500,000 或 50萬。範圍 1,000～100 億。</span>
+          <span id="w-amount" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">手續費折數</span>
+          <input id="discount" type="text" inputmode="decimal" autocomplete="off" value="3"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">三折填 3、2.8 折填 2.8；10＝不打折。範圍 0.1～10。</span>
+          <span id="w-discount" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">一週做幾次（一來一回算一次）</span>
+          <input id="times" type="text" inputmode="decimal" autocomplete="off" value="2"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">一年以 52 週計；天天做請看下方比較表（以一年約 240 個交易日計）。範圍 0～50。</span>
+          <span id="w-times" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">標的與證交稅</span>
+          <select id="kind" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 bg-white focus:border-brand focus:ring-1 focus:ring-brand outline-none">
+            <option value="stock" selected>股票當沖（稅 0.15%）</option>
+            <option value="etf">ETF（稅 0.1%）</option>
+            <option value="stock_full">股票，減半到期（稅 0.3%）</option>
+          </select>
+          <span class="text-xs text-gray-400 block mt-1">證交稅只在賣出時收。股票當沖 0.15% 目前到 2027/12/31；ETF 是 0.1%，不適用當沖減半。</span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">券商最低收費（NT$／每筆）</span>
+          <input id="minfee" type="text" inputmode="decimal" autocomplete="off" value="20"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">每一筆手續費最少收多少，各券商自訂。金額大時通常不影響。可填 0～200。</span>
+          <span id="w-minfee" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">月薪（選填，NT$）</span>
+          <input id="salary" type="text" inputmode="decimal" autocomplete="off" value="50000"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">用來換算一年成本相當幾個月薪水；清空就不顯示。</span>
+          <span id="w-salary" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+      </div>
+      <div class="mt-4 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
+        牌告手續費率：<strong>成交金額的 0.1425%</strong>，買、賣各收一次（費率、折扣與最低收費由券商自訂）
+      </div>
+    </div>
+
+    <!-- Verdict cards -->
+    <div id="cards" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+
+    <!-- Insight -->
+    <div id="insight" class="rounded-2xl border border-brand/30 bg-brand/5 p-5 mb-8 text-sm leading-relaxed"></div>
+
+    <!-- Compare -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8">
+      <h2 class="font-semibold text-gray-900 mb-1">同樣的金額，換次數看一年的成本</h2>
+      <p class="text-xs text-gray-400 mb-4">其他條件都用你上面填的，只換一週做幾次。一來一回的成本不變，一年的成本跟著次數乘上去。</p>
+      <div id="compare" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- Detail -->
+    <details class="mb-8">
+      <summary class="cursor-pointer text-sm font-medium text-brand select-none mb-3">▸ 計算明細（用你填的數字一步步算）</summary>
+      <div id="detail" class="mt-3 text-sm text-gray-600 leading-relaxed space-y-1"></div>
+    </details>
+
+    <!-- Note -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 text-sm text-gray-600 leading-relaxed space-y-2">
+      <p class="font-semibold text-gray-900">💡 這個計算機的假設與用法</p>
+      <p><strong>一年次數：</strong>一週次數 × 52 週；天天做以一年約 240 個交易日計（實際交易日依證交所行事曆）。</p>
+      <p><strong>一來一回的成本：</strong>買進手續費＋賣出手續費＋賣出證交稅。手續費每筆＝max（最低收費，成交金額 × 0.1425% × 折數 ÷ 10，元以下捨去）；證交稅＝賣出金額 × 稅率，元以下捨去。各券商的進位方式可能略有差異。</p>
+      <p><strong>打平要動多少：</strong>先買後賣，是賣出價要比買進價高多少，扣完兩邊手續費和證交稅才剛好不賺不賠；先賣後買，是買回價要比賣出價低多少。已含最低收費；第二筆手續費依成交金額精算、不做捨去，差距在一兩元內。實際成交還要跨過買賣價差，門檻只會更高。</p>
+      <p><strong>沒有算進來的：</strong>沖不掉時的融資利息、借券費、強制買回價差與違約交割的違約金，這些平常看不到，出事那天可能比一整年的手續費還多。也沒有算你賺或賠多少，只算「不管賺賠都要先付掉的錢」。</p>
+      <p><strong>證交稅：</strong>股票現股當沖 0.15%（證券交易稅條例第 2 條之 2，施行到 2027 年 12 月 31 日）；一般賣出股票 0.3%，沒沖掉、之後才賣的部分也是 0.3%；ETF 賣出 0.1%，不適用當沖減半（非槓桿、非反向的債券 ETF 目前暫停徵收證交稅，到 2026 年 12 月 31 日）。</p>
+      <p>影片：EP70（台灣 15 年當沖紀錄：今年賺錢的人，明年還賺的三個剩一個）。</p>
+    </div>
+
+    <!-- Disclaimer + CTA -->
+    <p class="text-xs text-gray-400 leading-relaxed mb-6">
+      本計算機僅供一般資訊參考，採用簡化假設（固定費率、買賣金額相同、不含券商促銷、退佣與稅務變動），不構成投資、稅務或法律建議。實際費用以各券商當期條件與官方最新公告為準。資料全部在你的瀏覽器裡計算，不會送出。
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/articles/ep70-day-trading-taiwan-study" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark transition-colors">讀 EP70 文章 →</a>
+      <a href="/tools/brokerage-fee-calculator" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">券商手續費計算機</a>
+      <a href="/tools" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">看其他工具</a>
+    </div>
+
+  </div>
+
+  <script is:inline>
+    // ===== PURE CALC START（純函式，不碰 DOM，可整段抽出來單獨執行）=====
+    var DTC_LIMITS = {
+      amount:   { min: 1000, max: 1e10, def: 500000, label: '每次成交金額' },
+      discount: { min: 0.1, max: 10,   def: 3,      label: '手續費折數' },
+      times:    { min: 0,   max: 50,   def: 2,      label: '每週次數' },
+      minFee:   { min: 0,   max: 200,  def: 20,     label: '最低收費' },
+      salary:   { min: 1,   max: 1e9,  def: 50000,  label: '月薪' }
+    };
+    var DTC_FEE_RATE = 0.001425; // 牌告手續費率 0.1425%（券商自訂，非法定上限）
+    var DTC_TAX = { stock: 0.0015, etf: 0.001, stock_full: 0.003 };
+
+    // 把任意輸入轉成數字；支援千分位、全形、NT$、元、「萬」；回傳 NaN 代表無法解讀
+    function parseNum(raw) {
+      if (typeof raw === 'number') return raw;
+      if (raw === null || raw === undefined) return NaN;
+      var s = String(raw).normalize('NFKC').replace(/[,\s]/g, '').replace(/NT\$|\$|元/gi, '');
+      if (s === '') return NaN;
+      var mult = 1;
+      if (/萬$/.test(s)) { mult = 10000; s = s.slice(0, -1); }
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
+      return Number(s) * mult;
+    }
+
+    // 夾住單一欄位：回傳 { value, note }；note 為空字串代表沒調整
+    function clampField(key, raw) {
+      var L = DTC_LIMITS[key];
+      var v = parseNum(raw);
+      if (Number.isNaN(v)) {
+        var blank = (raw === null || raw === undefined || String(raw).trim() === '');
+        return { value: L.def, note: (blank ? '還沒填，' : '看不懂這個數字，') + '暫時用預設值 ' + L.def.toLocaleString('en-US') + '。' };
+      }
+      if (v === Infinity || v > L.max) return { value: L.max, note: '超過上限，已改用 ' + L.max.toLocaleString('en-US') + '。' };
+      if (v === -Infinity || v < L.min) {
+        var why = (v <= 0 && L.min > 0) ? '必須大於 0，' : '低於下限，';
+        return { value: L.min, note: why + '已改用 ' + L.min.toLocaleString('en-US') + '。' };
+      }
+      return { value: v, note: '' };
+    }
+
+    // 單筆手續費：max(最低收費, 元以下捨去(金額 × 0.1425% × 折數/10))
+    function feeOf(amount, discount, minFee) {
+      if (!(amount > 0)) return 0;
+      var byRate = Math.floor(amount * DTC_FEE_RATE * (discount / 10) + 1e-9);
+      return Math.max(minFee, byRate);
+    }
+
+    // 證交稅：元以下捨去
+    function taxOf(amount, rate) {
+      if (!(amount > 0)) return 0;
+      return Math.floor(amount * rate + 1e-9);
+    }
+
+    // 主函式：calc(每次金額, 折數, 每週次數, 標的, 最低收費, 月薪[可空白], 一年次數覆寫[選填])
+    function calc(amount, discount, times, kind, minFee, salary, perYearOverride) {
+      var a = clampField('amount', amount), d = clampField('discount', discount),
+          t = clampField('times', times), m = clampField('minFee', minFee);
+      var salaryBlank = (salary === null || salary === undefined || String(salary).trim() === '');
+      var s;
+      if (salaryBlank) s = { value: null, note: '' };
+      else {
+        var sv = parseNum(salary);
+        if (!Number.isNaN(sv) && sv <= 0) s = { value: null, note: '月薪要大於 0，這次不換算月數。' };
+        else s = clampField('salary', salary);
+      }
+      var A = a.value, D = d.value, T = t.value, M = m.value, S = s.value;
+      var k = DTC_TAX.hasOwnProperty(kind) ? kind : 'stock';
+      var taxRate = DTC_TAX[k];
+      var notes = { amount: a.note, discount: d.note, times: t.note, minFee: m.note, salary: s.note };
+
+      var feeBuy = feeOf(A, D, M);
+      var feeSell = feeOf(A, D, M);
+      var tax = taxOf(A, taxRate);
+      var roundTrip = feeBuy + feeSell + tax;
+      var costPct = roundTrip / A;
+
+      // 打平（含實際的第一筆手續費與最低收費；第二筆依成交金額精算，不做捨去）
+      // f＝單邊費率，t＝證交稅率；先買後賣：買進 A、賣出 X，X − f'(X) − t·X = A + feeBuy
+      var f = DTC_FEE_RATE * (D / 10);
+      var X = (A + feeBuy) / (1 - f - taxRate);
+      if (f * X < M) X = (A + feeBuy + M) / (1 - taxRate);   // 賣出手續費被最低收費墊高
+      var beLong = X / A - 1;                                // 賣價要比買價高多少
+      // 先賣後買：賣出 A（收 A − feeSell − tax），買回 Y 付 Y + fee(Y)；Y + fee(Y) = A − feeSell − tax
+      var net = A - feeSell - tax;
+      var Y = net / (1 + f);
+      if (f * Y < M) Y = net - M;
+      var beShort = Y > 0 ? 1 - Y / A : 1;                   // 買回價要比賣價低多少
+
+      var perYear = (perYearOverride !== undefined && perYearOverride !== null) ? perYearOverride : T * 52;
+      var yearCost = roundTrip * perYear;
+      var months = (S && S > 0) ? yearCost / S : null;
+      return {
+        inputs: { amount: A, discount: D, times: T, kind: k, minFee: M, salary: S, taxRate: taxRate },
+        notes: notes,
+        feeBuy: feeBuy, feeSell: feeSell, tax: tax,
+        roundTrip: roundTrip, costPct: costPct,
+        beLong: beLong, beShort: beShort,
+        perYear: perYear, yearCost: yearCost,
+        yearCostPctOfAmount: yearCost / A,
+        months: months,
+        minFeeBinding: (Math.floor(A * DTC_FEE_RATE * (D / 10) + 1e-9) < M)
+      };
+    }
+    // ===== PURE CALC END =====
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var money = function (n) {
+        var r = Math.round(n);
+        return 'NT$' + r.toLocaleString('en-US');
+      };
+      var pct = function (x, dp) { return (x * 100).toFixed(dp === undefined ? 2 : dp) + '%'; };
+      var mon = function (m) { if (m < 0.05) return '不到 0.1'; return (Math.round(m * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+      var kindLabel = { stock: '股票當沖 0.15%', etf: 'ETF 0.1%', stock_full: '股票 0.3%（優惠到期）' };
+
+      function render() {
+        var r = calc($('amount').value, $('discount').value, $('times').value, $('kind').value, $('minfee').value, $('salary').value);
+        var inp = r.inputs;
+        $('w-amount').textContent = r.notes.amount;
+        $('w-discount').textContent = r.notes.discount;
+        $('w-times').textContent = r.notes.times;
+        $('w-minfee').textContent = r.notes.minFee;
+        $('w-salary').textContent = r.notes.salary;
+
+        var monthsTxt = r.months === null ? '' : '，相當於月薪 ' + money(inp.salary) + ' 的 <strong>' + mon(r.months) + ' 個月</strong>';
+
+        $('cards').innerHTML =
+          '<div class="rounded-2xl border border-brand bg-brand/5 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">一來一回的成本</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + money(r.roundTrip) + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">占成交金額 ' + pct(r.costPct, 3) + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">股價要先走多少才打平</div>' +
+            '<div class="text-2xl font-bold text-gray-900">' + pct(r.beLong, 3) + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">先買後賣要漲；先賣後買要跌 ' + pct(r.beShort, 3) + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">一年光成本</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + money(r.yearCost) + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">一年 ' + r.perYear.toLocaleString('en-US') + ' 次' + (r.months === null ? '' : '，約 ' + mon(r.months) + ' 個月薪水') + '</div>' +
+          '</div>';
+
+        var minNote = r.minFeeBinding
+          ? '<p class="mb-2">這個金額下，手續費是被<strong>最低收費 ' + money(inp.minFee) + '</strong> 墊高的，所以成本比例會比照費率算的高。</p>'
+          : '';
+        var zeroNote = inp.times === 0 ? '<p class="mb-2">你填的是一週 0 次，所以一年成本是 0；上面的一來一回成本，是只要做一趟就要付的錢。</p>' : '';
+        $('insight').innerHTML =
+          '<p class="font-semibold text-gray-900 mb-2">📌 怎麼讀這個結果</p>' +
+          '<p class="mb-2">每次 ' + money(inp.amount) + '、手續費 ' + inp.discount + ' 折、' + kindLabel[inp.kind] + '：一來一回要付 <strong style="color:#C5611A">' + money(r.roundTrip) + '</strong>，也就是先買後賣時，股價要先漲大約 <strong>' + pct(r.beLong, 2) + '</strong> 才打平。一週做 ' + inp.times.toLocaleString('en-US') + ' 次（一年 ' + r.perYear.toLocaleString('en-US') + ' 次），一年光成本 <strong style="color:#C5611A">' + money(r.yearCost) + '</strong>' + monthsTxt + '。</p>' +
+          minNote + zeroNote +
+          '<ul class="list-disc pl-5 space-y-1 text-gray-700">' +
+          '<li>這些錢跟你那一趟賺或賠無關，<strong>還沒開始比輸贏就先付掉</strong>。</li>' +
+          '<li>實際成交還要跨過買賣價差（掛的價跟成交的價差一兩檔），打平門檻只會比這裡高。</li>' +
+          '<li>沒算進來的：沖不掉時的交割資金、融資利息、借券費、強制買回價差，以及沒沖掉的部分違約時的違約金（最高成交金額 7%）。沒沖掉、之後才賣的股票，證交稅是一般的 0.3%。</li>' +
+          '<li>折扣有的是當下少收，有的是事後退；以你的券商的說明為準。本工具不推薦任何券商或商品。</li>' +
+          '</ul>';
+
+        var opts = [{ n: 1, y: 52, t: '一週一次' }, { n: 2, y: 104, t: '一週兩次' }, { n: null, y: 240, t: '天天做（約 240 個交易日）' }];
+        if (inp.times !== 1 && inp.times !== 2) opts.push({ n: inp.times, y: inp.times * 52, t: '你填的：一週 ' + inp.times.toLocaleString('en-US') + ' 次' });
+        opts.sort(function (x, y) { return x.y - y.y; });
+        var rows = opts.map(function (o) {
+          var c = calc(inp.amount, inp.discount, inp.times, inp.kind, inp.minFee, inp.salary === null ? '' : inp.salary, o.y);
+          var mine = o.n === inp.times ? ' class="bg-brand/5 font-semibold"' : '';
+          return '<tr' + mine + '><td class="py-2 pr-4 text-gray-600">' + o.t + '</td>' +
+                 '<td class="py-2 px-4 text-right">' + o.y.toLocaleString('en-US') + ' 次</td>' +
+                 '<td class="py-2 px-4 text-right">' + money(c.yearCost) + '</td>' +
+                 '<td class="py-2 pl-4 text-right">' + (c.months === null ? '—' : mon(c.months) + ' 個月') + '</td></tr>';
+        }).join('');
+        $('compare').innerHTML =
+          '<table class="w-full text-sm border-collapse"><thead><tr class="text-left text-gray-500 border-b border-gray-200">' +
+          '<th class="py-2 pr-4 font-medium">次數</th><th class="py-2 px-4 font-medium text-right">一年</th>' +
+          '<th class="py-2 px-4 font-medium text-right">一年成本</th><th class="py-2 pl-4 font-medium text-right">約幾個月薪水</th></tr></thead><tbody>' +
+          rows + '</tbody></table>';
+
+        var f = DTC_FEE_RATE * (inp.discount / 10);
+        var rawFee = inp.amount * f;
+        $('detail').innerHTML =
+          '<p>1. 每次成交金額 ' + money(inp.amount) + '，手續費 ' + inp.discount + ' 折，最低收費 ' + money(inp.minFee) + '，證交稅 ' + (inp.taxRate * 100).toFixed(2) + '%。</p>' +
+          '<p>2. 單邊手續費 ＝ max（最低收費，' + money(inp.amount) + ' × 0.1425% × ' + inp.discount + '／10 ＝ ' + rawFee.toFixed(2) + ' 元，捨去為 ' + Math.floor(rawFee + 1e-9) + ' 元）＝ ' + money(r.feeBuy) + '。</p>' +
+          '<p>3. 證交稅 ＝ ' + money(inp.amount) + ' × ' + (inp.taxRate * 100).toFixed(2) + '% ＝ ' + money(r.tax) + '（只在賣出收）。</p>' +
+          '<p>4. 一來一回 ＝ 買進手續費 ' + money(r.feeBuy) + ' ＋ 賣出手續費 ' + money(r.feeSell) + ' ＋ 證交稅 ' + money(r.tax) + ' ＝ ' + money(r.roundTrip) + '。</p>' +
+          '<p>5. 打平（先買後賣）：找賣出金額 X，使 X － 賣出手續費 － 證交稅 ＝ 買進金額 ＋ 買進手續費 ' + money(r.feeBuy) + '（賣出手續費＝max（最低收費，X × ' + (f * 100).toFixed(5) + '%））；X 比買進金額高 ' + pct(r.beLong, 4) + '。先賣後買：買回金額 Y ＋ 買回手續費 ＝ 賣出金額 － 賣出手續費 － 證交稅，Y 比賣出金額低 ' + pct(r.beShort, 4) + '。</p>' +
+          '<p>6. 一年 ＝ 每週 ' + inp.times.toLocaleString('en-US') + ' 次 × 52 週 ＝ ' + r.perYear.toLocaleString('en-US') + ' 次；一年成本 ＝ ' + money(r.roundTrip) + ' × ' + r.perYear.toLocaleString('en-US') + ' ＝ ' + money(r.yearCost) + '。</p>' +
+          (r.months === null ? '' : '<p>7. ' + money(r.yearCost) + ' ÷ 月薪 ' + money(inp.salary) + ' ＝ ' + r.months.toFixed(2) + ' 個月。</p>');
+      }
+
+      ['amount', 'discount', 'times', 'minfee', 'salary'].forEach(function (id) {
+        $(id).addEventListener('input', render);
+      });
+      $('kind').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>
