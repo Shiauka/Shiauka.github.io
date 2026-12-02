@@ -1,0 +1,363 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="投資收益追上薪水計算機：追上要多大、你的工作值多少、帳戶哪一年超過它"
+  description="年薪 150 萬、帳戶 300 萬、每個月投 5 萬：投資一年賺的錢要多久追上薪水？剩下的薪水換算成現在值多少？帳戶哪一年會超過它？薪資單上有多少是會跟景氣起伏的變動薪？填入你的數字一次算出來——對應 EP71。"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-8">
+      <p class="text-brand font-medium text-sm uppercase tracking-wide mb-2">Tools · 對應 EP71</p>
+      <h1 class="text-3xl font-bold mb-3">投資收益追上薪水計算機</h1>
+      <p class="text-gray-600 leading-relaxed">
+        多數人的資產，一開始大部分是<strong>還沒領到的薪水</strong>，不是帳戶裡的錢。
+        填入年薪、帳戶、每個月投多少，看三件事：投資一年賺的錢要多久才追得上薪水、剩下的薪水換算成現在值多少、帳戶哪一年會超過它；
+        再填薪資單上固定月薪的比例，看你的薪水有多少是會跟景氣起伏的。
+      </p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 bg-gray-50/60">
+      <h2 class="font-semibold text-gray-900 mb-1">你的數字</h2>
+      <p class="text-xs text-gray-500 mb-4">預設值是文章和影片裡的例子（30 歲、年薪 150 萬、帳戶 300 萬、每月投 5 萬），<strong>不代表任何建議</strong>。可輸入 150萬、1,500,000 或 1500000。</p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-sm text-gray-600">年薪（稅前，NT$）</span>
+          <input id="salary" type="text" inputmode="decimal" autocomplete="off" value="150萬"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">含年終、分紅的全年總收入。範圍 10 萬～1 億。</span>
+          <span id="w-salary" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">帳戶現值（NT$）</span>
+          <input id="account" type="text" inputmode="decimal" autocomplete="off" value="300萬"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">你要拿去投資的錢，不含自住房。範圍 0～100 億。</span>
+          <span id="w-account" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">每個月固定投入（NT$）</span>
+          <input id="monthly" type="text" inputmode="decimal" autocomplete="off" value="5萬"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">固定金額，不隨薪水調。範圍 0～1,000 萬。</span>
+          <span id="w-monthly" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">長期年化報酬率（名目，%）</span>
+          <input id="ret" type="text" inputmode="decimal" autocomplete="off" value="7"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">沒扣掉物價上漲。範圍 0～30。</span>
+          <span id="w-ret" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">薪水每年成長（%）</span>
+          <input id="growth" type="text" inputmode="decimal" autocomplete="off" value="0"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">0＝薪水名目不動。文章用 0；想看薪水會漲就填 3。範圍 -10～30。</span>
+          <span id="w-growth" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">折現率（%）</span>
+          <input id="disc" type="text" inputmode="decimal" autocomplete="off" value="3"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">把未來薪水換算成現在的打折比率。3 是把薪水當很穩；覺得薪水像股票就拉高（下方有 3／5／7 對照）。範圍 0～30。</span>
+          <span id="w-disc" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">現在幾歲</span>
+          <input id="age" type="text" inputmode="decimal" autocomplete="off" value="30"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">範圍 18～80。</span>
+          <span id="w-age" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">打算做到幾歲</span>
+          <input id="retire" type="text" inputmode="decimal" autocomplete="off" value="65"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">範圍 19～90；沒比現在大，就當作剩 0 年薪水。</span>
+          <span id="w-retire" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="text-sm text-gray-600">全年收入裡，每個月固定領到的比例（%，選填）</span>
+          <input id="fixed" type="text" inputmode="decimal" autocomplete="off" value=""
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">固定月薪 × 12 ÷ 全年總收入。剩下的就是年終、分紅、配股、獎金。清空就不顯示變動薪那一塊。範圍 1～100。</span>
+          <span id="w-fixed" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Verdict cards -->
+    <div id="cards" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+
+    <!-- Insight -->
+    <div id="insight" class="rounded-2xl border border-brand/30 bg-brand/5 p-5 mb-8 text-sm leading-relaxed"></div>
+
+    <!-- Compare -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8">
+      <h2 class="font-semibold text-gray-900 mb-1">折現率換 3%、5%、7% 看看</h2>
+      <p class="text-xs text-gray-400 mb-4">其他條件都用你上面填的，只換折現率。折現率越高，工作的現值越小，帳戶超過它的那一年也越早。</p>
+      <div id="compare" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- Detail -->
+    <details class="mb-8">
+      <summary class="cursor-pointer text-sm font-medium text-brand select-none mb-3">▸ 計算明細（用你填的數字一步步算）</summary>
+      <div id="detail" class="mt-3 text-sm text-gray-600 leading-relaxed space-y-1"></div>
+    </details>
+
+    <!-- Note -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 text-sm text-gray-600 leading-relaxed space-y-2">
+      <p class="font-semibold text-gray-900">💡 這個計算機的假設與限制</p>
+      <p><strong>追上薪水：</strong>門檻＝當年年薪 ÷ 報酬率；從今天起逐年模擬，每年「帳戶先乘上報酬，再加當年投入（每月投入 × 12）」，直到帳戶一年的收益大於等於當年年薪。薪水成長大於 0 時，門檻也跟著每年變高（從第一年起算）；超過 80 年顯示「追不上」。這是帳面上的收益，不是每個月進戶頭的現金。</p>
+      <p><strong>工作現值：</strong>未來每一年的薪水（期末領）依折現率換算成現在的錢，加總到你打算做到的年紀。<strong>它是稅前、沒扣生活費、不能賣也不能拿去借</strong>，所以不是你真的有這麼多錢，用途是看出最大的資產在哪裡。勞保年金、勞退、失業給付不在裡面。</p>
+      <p><strong>帳戶超過剩下薪水：</strong>逐年比較帳戶金額和「剩下年數的薪水現值」，第一次帳戶比較大的年紀。這個年紀對折現率、每月投入、報酬率、薪水成長都很敏感，看的是大概的位置。</p>
+      <p><strong>名目：</strong>報酬、薪水都是名目，沒扣掉物價上漲；薪水成長填 0 等於每年被通膨吃掉一點。</p>
+      <p><strong>變動薪比例：</strong>100 減掉你填的固定比例。「超過三成要多想一下」是作者自己抓的參考線，<strong>不是研究結論</strong>；它只告訴你薪水有多少會跟公司獲利、景氣起伏，不代表它一定跟股市同步。</p>
+      <p><strong>粗估：</strong>年薪 × 剩下年數 × 六到七成，只適用於「薪水不動、折現 3%、做滿 35 年左右」；剩下的年數越少，比例越高，請以上面的逐年現值為準。</p>
+      <p>影片：EP71（投資收益追上薪水之前，你最大的資產是你的工作）。</p>
+    </div>
+
+    <!-- Disclaimer + CTA -->
+    <p class="text-xs text-gray-400 leading-relaxed mb-6">
+      本計算機僅供一般資訊參考，採用簡化假設（固定報酬、固定每月投入、薪水期末領、不含稅與生活費、不含勞保勞退與失業給付），不構成投資、稅務或法律建議。實際結果因人而異。資料全部在你的瀏覽器裡計算，不會送出。
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/articles/ep71-human-capital" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark transition-colors">讀 EP71 文章 →</a>
+      <a href="/tools/retirement-floor-gap-calculator" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">退休缺口計算機</a>
+      <a href="/tools" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">看其他工具</a>
+    </div>
+
+  </div>
+
+  <script is:inline>
+    // ===== PURE CALC START（純函式，不碰 DOM，可整段抽出來單獨執行）=====
+    var HC_LIMITS = {
+      salary:  { min: 100000, max: 1e8,  def: 1500000, label: '年薪' },
+      account: { min: 0,      max: 1e10, def: 3000000, label: '帳戶現值' },
+      monthly: { min: 0,      max: 1e7,  def: 50000,   label: '每月投入' },
+      ret:     { min: 0,      max: 30,   def: 7,       label: '報酬率' },
+      growth:  { min: -10,    max: 30,   def: 0,       label: '薪水成長' },
+      disc:    { min: 0,      max: 30,   def: 3,       label: '折現率' },
+      age:     { min: 18,     max: 80,   def: 30,      label: '年齡' },
+      retire:  { min: 19,     max: 90,   def: 65,      label: '做到幾歲' },
+      fixed:   { min: 1,      max: 100,  def: 100,     label: '固定月薪比例' }
+    };
+    var HC_MAX_YEARS = 80;
+
+    // 把任意輸入轉成數字；支援千分位、全形、NT$、元、「萬」、「億」、%；回傳 NaN 代表無法解讀
+    function parseNum(raw) {
+      if (typeof raw === 'number') return raw;
+      if (raw === null || raw === undefined) return NaN;
+      var s = String(raw).normalize('NFKC').replace(/[,\s]/g, '').replace(/NT\$|\$|元|%/gi, '');
+      if (s === '') return NaN;
+      var mult = 1;
+      if (/億$/.test(s)) { mult = 1e8; s = s.slice(0, -1); }
+      else if (/萬$/.test(s)) { mult = 10000; s = s.slice(0, -1); }
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
+      return Number(s) * mult;
+    }
+
+    // 夾住單一欄位：回傳 { value, note }；note 為空字串代表沒調整
+    function clampField(key, raw) {
+      var L = HC_LIMITS[key];
+      var v = parseNum(raw);
+      var fmt = function (n) { return n.toLocaleString('en-US'); };
+      if (Number.isNaN(v)) {
+        var blank = (raw === null || raw === undefined || String(raw).trim() === '');
+        return { value: L.def, note: (blank ? '還沒填，' : '看不懂這個數字，') + '暫時用預設值 ' + fmt(L.def) + '。' };
+      }
+      if (v === Infinity || v > L.max) return { value: L.max, note: '超過上限，已改用 ' + fmt(L.max) + '。' };
+      if (v === -Infinity || v < L.min) return { value: L.min, note: '低於下限，已改用 ' + fmt(L.min) + '。' };
+      return { value: v, note: '' };
+    }
+
+    // 剩 n 年的薪水現值：第 t 年領 W × (1+g)^(t-1)，期末領，折現 (1+d)^t
+    function pvSalary(W, g, d, n) {
+      var total = 0;
+      var nn = Math.min(Math.max(Math.floor(n), 0), HC_MAX_YEARS);
+      for (var t = 1; t <= nn; t++) {
+        total += W * Math.pow(1 + g, t - 1) / Math.pow(1 + d, t);
+      }
+      return total;
+    }
+
+    // 追上薪水所需年數：每年 b = b×(1+r) + 年投入；b×r ≥ W×(1+g)^y 即追上。回傳 { years, reached }
+    function yearsToCatch(account, annualInv, r, W, g) {
+      if (!(r > 0)) return { years: null, reached: false, reason: 'zero-return' };
+      if (account * r >= W - 1e-9) return { years: 0, reached: true, balance: account };
+      var b = account;
+      for (var y = 1; y <= HC_MAX_YEARS; y++) {
+        b = b * (1 + r) + annualInv;
+        if (b * r >= W * Math.pow(1 + g, y) - 1e-9) return { years: y, reached: true, balance: b };
+      }
+      return { years: null, reached: false, reason: 'over-80', balance: b };
+    }
+
+    // 帳戶超過剩餘薪水現值的年齡：k 年後帳戶 vs 剩 (n−k) 年薪水現值（薪水已成長 k 年）
+    function crossAge(account, annualInv, r, W, g, d, age, retire) {
+      var n = Math.max(Math.floor(retire - age), 0);
+      var b = account;
+      for (var k = 0; k <= Math.min(n, HC_MAX_YEARS); k++) {
+        if (k > 0) b = b * (1 + r) + annualInv;
+        var remain = pvSalary(W * Math.pow(1 + g, k), g, d, n - k);
+        if (b >= remain - 1e-9) return { age: age + k, balance: b, remain: remain, k: k, n: n, crossed: (k < n) || n === 0 };
+      }
+      return { age: null, balance: b, remain: 0, k: null, n: n, crossed: false };
+    }
+
+    // 主函式：全部以「元」和「小數比率」運算；輸入的百分比欄位在這裡轉成小數
+    function calc(salary, account, monthly, ret, growth, disc, age, retire, fixed) {
+      var f = {
+        salary: clampField('salary', salary), account: clampField('account', account),
+        monthly: clampField('monthly', monthly), ret: clampField('ret', ret),
+        growth: clampField('growth', growth), disc: clampField('disc', disc),
+        age: clampField('age', age), retire: clampField('retire', retire)
+      };
+      var fixedBlank = (fixed === null || fixed === undefined || String(fixed).trim() === '');
+      var fx = { value: null, note: '' };
+      if (!fixedBlank) {
+        if (Number.isNaN(parseNum(fixed))) fx = { value: null, note: '看不懂這個數字，這次不算變動薪。' };
+        else fx = clampField('fixed', fixed);
+      }
+      var W = f.salary.value, A = f.account.value, inv = f.monthly.value * 12;
+      var r = f.ret.value / 100, g = f.growth.value / 100, d = f.disc.value / 100;
+      var ageV = Math.round(f.age.value), retireV = Math.round(f.retire.value);
+      var n = Math.max(retireV - ageV, 0);
+      var notes = { salary: f.salary.note, account: f.account.note, monthly: f.monthly.note, ret: f.ret.note,
+                    growth: f.growth.note, disc: f.disc.note, age: f.age.note, retire: f.retire.note, fixed: fx.note };
+      if (retireV <= ageV) notes.retire = (notes.retire ? notes.retire + ' ' : '') + '做到的年紀沒有比現在大，所以剩下的薪水算 0 年。';
+
+      var threshold = r > 0 ? W / r : null;
+      var catchUp = yearsToCatch(A, inv, r, W, g);
+      var pv = pvSalary(W, g, d, n);
+      var share = (pv + A) > 0 ? pv / (pv + A) : 0;
+      var cross = crossAge(A, inv, r, W, g, d, ageV, retireV);
+      var compare = [0.03, 0.05, 0.07].map(function (dd) {
+        var p = pvSalary(W, g, dd, n);
+        var c = crossAge(A, inv, r, W, g, dd, ageV, retireV);
+        return { disc: dd, pv: p, share: (p + A) > 0 ? p / (p + A) : 0, crossAge: c.age, crossed: c.crossed };
+      });
+      var roughLow = W * n * 0.6, roughHigh = W * n * 0.7;
+      var variable = fx.value === null ? null : Math.round((100 - fx.value) * 10) / 1000;
+      return {
+        inputs: { salary: W, account: A, monthly: f.monthly.value, annualInv: inv, ret: r, growth: g, disc: d,
+                  age: ageV, retire: retireV, years: n, fixed: fx.value },
+        notes: notes, threshold: threshold, catchUp: catchUp, pv: pv, share: share, cross: cross, compare: compare,
+        roughLow: roughLow, roughHigh: roughHigh, variable: variable,
+        variableHigh: variable !== null && variable > 0.3 + 1e-9
+      };
+    }
+    // ===== PURE CALC END =====
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var wan = function (n) {
+        var m = n / 10000;
+        if (Math.abs(m) >= 10000) return (Math.round(m / 100) / 100).toLocaleString('en-US') + ' 億';
+        return Math.round(m).toLocaleString('en-US') + ' 萬';
+      };
+      var pct = function (x, dp) { return (x * 100).toFixed(dp === undefined ? 0 : dp) + '%'; };
+      var pctv = function (x) { var v = Math.round(x * 1000) / 10; return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '%'; };
+      var rnd = function (x) { return Math.round(x * 1000) / 1000; };
+
+      function render() {
+        var r = calc($('salary').value, $('account').value, $('monthly').value, $('ret').value, $('growth').value,
+                     $('disc').value, $('age').value, $('retire').value, $('fixed').value);
+        var inp = r.inputs;
+        ['salary', 'account', 'monthly', 'ret', 'growth', 'disc', 'age', 'retire', 'fixed'].forEach(function (k) {
+          $('w-' + k).textContent = r.notes[k] || '';
+        });
+
+        // 卡片 1：追上薪水
+        var c1v, c1s;
+        if (r.threshold === null) { c1v = '追不上'; c1s = '報酬率 0%，投資沒有收益，門檻無法計算'; }
+        else if (!r.catchUp.reached) { c1v = '追不上'; c1s = '門檻 ' + wan(r.threshold) + (inp.growth === 0 ? '' : '（薪水不成長時；你填的薪水會成長，門檻每年變高）') + '，超過 80 年還沒追上'; }
+        else if (r.catchUp.years === 0) { c1v = '已經追上'; c1s = '帳戶一年的收益已經大於等於年薪（門檻 ' + wan(r.threshold) + '）'; }
+        else { c1v = r.catchUp.years + ' 年'; c1s = '門檻約 ' + wan(r.threshold) + (inp.growth > 0 ? '（薪水成長時門檻每年變高）' : '') + '；約 ' + (inp.age + r.catchUp.years) + ' 歲'; }
+        // 卡片 3：交叉年齡
+        var c3v, c3s;
+        if (inp.years === 0) { c3v = '剩 0 年'; c3s = '做到的年紀沒有比現在大，帳戶已經比剩下的薪水大'; }
+        else if (r.cross.k === 0) { c3v = '現在就是'; c3s = '帳戶已經比剩下的薪水現值大'; }
+        else if (!r.cross.crossed) { c3v = '都沒超過'; c3s = '到做到的 ' + inp.retire + ' 歲，帳戶都沒有比剩下的薪水現值大（到那天薪水現值歸零，不算超過）'; }
+        else { c3v = r.cross.age + ' 歲'; c3s = '那時帳戶約 ' + wan(r.cross.balance) + '，剩下薪水現值約 ' + wan(r.cross.remain); }
+
+        $('cards').innerHTML =
+          '<div class="rounded-2xl border border-brand bg-brand/5 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">投資一年賺的錢追上薪水</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + c1v + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">' + c1s + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">剩下的薪水，現值</div>' +
+            '<div class="text-2xl font-bold text-gray-900">' + wan(r.pv) + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">剩 ' + inp.years + ' 年；占「薪水現值＋帳戶」的 ' + pct(r.share) + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">帳戶超過剩下薪水的年紀</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + c3v + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">' + c3s + '</div>' +
+          '</div>';
+
+        var varHtml = '';
+        if (r.variable !== null) {
+          varHtml = '<li>你填的固定月薪比例是 ' + inp.fixed + '%，所以年終、分紅、配股、獎金這些<strong>會變動的占 ' + pctv(r.variable) + '</strong>。' +
+            (r.variableHigh
+              ? '超過三成了：你的薪水有不小一塊會跟公司獲利、景氣起伏，帳戶如果又集中在同一個產業，兩邊可能在差不多的時候一起出問題。（三成是作者自己抓的參考線，不是研究結論。）'
+              : '沒超過三成，薪水比較偏固定。（三成是作者自己抓的參考線，不是研究結論。）') + '</li>';
+        }
+        var thr = r.threshold === null ? '—' : wan(r.threshold);
+        var catchTxt = r.catchUp.reached
+          ? (r.catchUp.years === 0 ? '，而你的帳戶一年的收益<strong style="color:#C5611A">已經追上薪水</strong>。' : '，約 <strong style="color:#C5611A">' + r.catchUp.years + ' 年</strong>後走到。')
+          : '，目前這組假設走不到。';
+        var remainTxt = inp.years === 0
+          ? '你打算做到的年紀沒有比現在大，所以沒有剩下的薪水可以比。'
+          : '在那之前，你剩下的 ' + inp.years + ' 年薪水，現值約 <strong>' + wan(r.pv) + '</strong>' + (inp.account > 0 ? '，是目前帳戶的 ' + (r.pv / inp.account).toFixed(1) + ' 倍。' : '；帳戶現在是 0，無法比倍數。');
+        $('insight').innerHTML =
+          '<p class="font-semibold text-gray-900 mb-2">📌 怎麼讀這個結果</p>' +
+          '<p class="mb-2">年薪 ' + wan(inp.salary) + '、帳戶 ' + wan(inp.account) + '、每月投 ' + wan(inp.monthly) + '、報酬 ' + rnd(inp.ret * 100) + '%：投資一年賺的錢追上薪水的門檻約 <strong style="color:#C5611A">' + thr + '</strong>' +
+            catchTxt + remainTxt + '</p>' +
+          '<ul class="list-disc pl-5 space-y-1 text-gray-700">' +
+          '<li>工作現值是<strong>稅前、沒扣生活費、不能賣不能借</strong>，不是你真的有這麼多錢，用途是看出最大的資產在哪裡。</li>' +
+          '<li>折現率、報酬率、每月投入、薪水成長，任何一個換一下，年數和年紀都會跟著變，看大概的位置就好。下面有折現率 3／5／7% 的對照。</li>' +
+          '<li>這裡沒有算勞保年金、勞退、失業給付，也沒有算稅和生活費。年齡會取整數。</li>' +
+          varHtml +
+          '</ul>';
+
+        var rows = r.compare.map(function (c) {
+          var mine = Math.abs(c.disc - inp.disc) < 1e-9 ? ' class="bg-brand/5 font-semibold"' : '';
+          return '<tr' + mine + '><td class="py-2 pr-4 text-gray-600">' + rnd(c.disc * 100) + '%</td>' +
+                 '<td class="py-2 px-4 text-right">' + wan(c.pv) + '</td>' +
+                 '<td class="py-2 px-4 text-right">' + pct(c.share) + '</td>' +
+                 '<td class="py-2 pl-4 text-right">' + (inp.years === 0 ? '—' : (!c.crossed ? '都沒超過' : c.crossAge + ' 歲')) + '</td></tr>';
+        }).join('');
+        $('compare').innerHTML =
+          '<table class="w-full text-sm border-collapse"><thead><tr class="text-left text-gray-500 border-b border-gray-200">' +
+          '<th class="py-2 pr-4 font-medium">折現率</th><th class="py-2 px-4 font-medium text-right">剩下薪水現值</th>' +
+          '<th class="py-2 px-4 font-medium text-right">占薪水＋帳戶</th><th class="py-2 pl-4 font-medium text-right">帳戶超過的年紀</th></tr></thead><tbody>' +
+          rows + '</tbody></table>';
+
+        var roughNote = (inp.years === 35 && inp.growth === 0 && Math.abs(inp.disc - 0.03) < 1e-9)
+          ? '（這組剛好是「薪水不動、折現 3%、做滿 35 年」，粗估跟逐年現值的 ' + wan(r.pv) + ' 差不多。）'
+          : '（你的設定不是「薪水不動、折現 3%、做滿 35 年」，這個粗估只供參考，以逐年現值 ' + wan(r.pv) + ' 為準。）';
+        $('detail').innerHTML =
+          '<p>1. 追上薪水門檻 ＝ 年薪 ' + wan(inp.salary) + ' ÷ 報酬率 ' + rnd(inp.ret * 100) + '% ＝ ' + thr + '。</p>' +
+          '<p>2. 從今天起逐年：帳戶 ＝ 帳戶 × (1 ＋ ' + rnd(inp.ret * 100) + '%) ＋ 每年投入 ' + wan(inp.annualInv) + '；當帳戶 × 報酬率 ≥ 當年年薪（薪水每年成長 ' + rnd(inp.growth * 100) + '%）就追上；' +
+            (r.catchUp.reached ? (r.catchUp.years === 0 ? '一開始就已經追上。' : '第 ' + r.catchUp.years + ' 年追上。') : '80 年內沒追上。') + '</p>' +
+          (inp.years === 0
+            ? '<p>3. 你打算做到的年紀（' + inp.retire + ' 歲）沒有比現在（' + inp.age + ' 歲）大，所以剩下的薪水算 0 年、現值 0。</p>'
+            : '<p>3. 剩下薪水現值 ＝ 未來 ' + inp.years + ' 年每一年的薪水，依折現率 ' + rnd(inp.disc * 100) + '% 換算後加總 ＝ ' + wan(r.pv) + '。</p>') +
+          '<p>4. 年薪 × 剩下年數 × 六到七成 ＝ ' + wan(r.roughLow) + '～' + wan(r.roughHigh) + roughNote + '</p>' +
+          (r.variable === null ? '' : '<p>5. 變動薪比例 ＝ 100% － 固定月薪比例 ' + inp.fixed + '% ＝ ' + pctv(r.variable) + '。</p>');
+      }
+
+      ['salary', 'account', 'monthly', 'ret', 'growth', 'disc', 'age', 'retire', 'fixed'].forEach(function (id) {
+        $(id).addEventListener('input', render);
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>
