@@ -224,7 +224,7 @@ App 查不到一整年的話，跟券商申請對帳單。
 - [為什麼看越多財經新聞，投資越差？](/articles/ep27-financial-news-anxiety)
 - [指數 vs 主動：為什麼我相信被動投資，而不是選股？](/articles/ep37-index-vs-active-investing)
 
-下一篇：[投資收益追上薪水之前，你最大的資產是你的工作](/articles/ep71-human-capital)
+下一篇：[年薪 150 萬的 30 歲，工作值約 3,200 萬：帳戶那 300 萬不到一成](/articles/ep71-human-capital)
 
 ---
 
