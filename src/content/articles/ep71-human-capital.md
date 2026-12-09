@@ -189,6 +189,8 @@ draft: false
 - [RSU 與 ESOP：公司給你的股票，你真的看懂了嗎？](/articles/ep32-rsu-esop)
 - [4% 法則少算了勞保](/articles/ep61-labor-insurance-retirement-floor)
 
+下一篇：[009816 跟 0050 差在哪：不配息省下的稅，我算給你看，也算了你放棄什麼](/articles/ep72-009816-vs-0050)
+
 ---
 
 ## 資料來源與注意
