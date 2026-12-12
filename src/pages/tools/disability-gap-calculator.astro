@@ -1,0 +1,332 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="失能缺口計算機：勞保失能年金一個月多少、每個月還差多少、要撐幾年總共多少"
+  description="月薪 8 萬、投保薪資 45,800、年資 10 年，勞保失能年金一個月約 7,100 元。填入你的月開銷、投保薪資和年資，算出勞保年金、每個月差多少、撐 3 年 10 年和你要撐的年數總共多少，也能看只領一次金能撐幾個月、加上看護費要準備多少——對應 EP73。"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+
+    <!-- Hero -->
+    <div class="mb-8">
+      <p class="text-brand font-medium text-sm uppercase tracking-wide mb-2">Tools · 對應 EP73</p>
+      <h1 class="text-3xl font-bold mb-3">失能缺口計算機</h1>
+      <p class="text-gray-600 leading-relaxed">
+        買失能險之前，先算<strong>每個月還差多少錢、要撐幾年</strong>。
+        填入失能後的月開銷、勞保投保薪資和年資，算出勞保失能年金一個月多少、扣掉之後每個月差多少、撐 3 年、10 年和你要撐的年數總共多少；
+        再看只領一次金能撐幾個月、加上看護費每個月要準備多少。
+      </p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 bg-gray-50/60">
+      <h2 class="font-semibold text-gray-900 mb-1">你的數字</h2>
+      <p class="text-xs text-gray-500 mb-4">預設值是文章和影片裡的例子（35 歲、單身、月開銷 5 萬、投保薪資 45,800、年資 10 年、撐到 65 歲），<strong>不代表任何建議</strong>。可輸入 5萬、50,000 或 50000。<strong>前提是年金核得下來</strong>（被認定終身不能工作）；軍公教、自營作業者的給付不同，不能直接套用。</p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-sm text-gray-600">失能後每個月的必要開銷（NT$）</span>
+          <input id="spend" type="text" inputmode="decimal" autocomplete="off" value="5萬"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">維持生活的必要支出，<strong>不含看護費</strong>；失能後可能更低（通勤、交際沒了）也可能更高（醫療、復健、無障礙改裝）。範圍 0～500 萬。</span>
+          <span id="w-spend" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">勞保投保薪資（NT$）</span>
+          <input id="insured" type="text" inputmode="decimal" autocomplete="off" value="45800"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">看你實際投保的金額，<strong>不是月薪</strong>；2026 年上限 45,800，超過會改用 45,800。範圍 0～45,800。</span>
+          <span id="w-insured" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">勞保年資（年）</span>
+          <input id="years" type="text" inputmode="decimal" autocomplete="off" value="10"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">累計的加保年數，可以填小數（例如 7.5，按比例算，實際以勞保局核定為準）。填 0 代表沒有加保，勞保給付都算 0。範圍 0～60。</span>
+          <span id="w-years" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">其他每月固定收入（NT$）</span>
+          <input id="other" type="text" inputmode="decimal" autocomplete="off" value="0"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">例如另一半的收入。備用金、勞退專戶是一次性的錢，不要填在這裡。範圍 0～500 萬。</span>
+          <span id="w-other" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">要撐幾年</span>
+          <input id="span" type="text" inputmode="decimal" autocomplete="off" value="30"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">例如 35 歲撐到 65 歲＝30 年。只能填整數，小數會四捨五入。範圍 1～60。</span>
+          <span id="w-span" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">差額每年成長（%，選填）</span>
+          <input id="growth" type="text" inputmode="decimal" autocomplete="off" value="0"
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">0＝不算通膨。想看物價每年漲 2%，就填 2。範圍 -10～30。</span>
+          <span id="w-growth" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">每個月看護費（NT$，選填）</span>
+          <input id="care" type="text" inputmode="decimal" autocomplete="off" value=""
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">需要有人照顧才填。外籍看護約 2.5 萬到 3.5 萬、本國籍 7 萬起、機構 3 到 5 萬（市場行情，非官方統計）。沒填就不算。範圍 0～100 萬。</span>
+          <span id="w-care" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">備用金之外，可動用的資產（NT$，選填）</span>
+          <input id="assets" type="text" inputmode="decimal" autocomplete="off" value=""
+            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400 block mt-1">拿來跟下面的總數比。沒填就不比。範圍 0～100 億。</span>
+          <span id="w-assets" class="text-xs text-amber-700 block mt-1" aria-live="polite"></span>
+        </label>
+        <label class="block">
+          <span class="text-sm text-gray-600">只領一次金的話，失能第幾級</span>
+          <select id="grade" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none bg-white"><option value="1">第 1 級</option><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4">第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7" selected>第 7 級</option><option value="8">第 8 級</option><option value="9">第 9 級</option><option value="10">第 10 級</option><option value="11">第 11 級</option><option value="12">第 12 級</option><option value="13">第 13 級</option><option value="14">第 14 級</option><option value="15">第 15 級</option></select>
+          <span class="text-xs text-gray-400 block mt-1">1 級最重（1,200 日）、15 級最輕（30 日）。用來看一次金能撐幾個月。</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Verdict cards -->
+    <div id="cards" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+
+    <!-- Insight -->
+    <div id="insight" class="rounded-2xl border border-brand/30 bg-brand/5 p-5 mb-8 text-sm leading-relaxed"></div>
+
+    <!-- Compare -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8">
+      <h2 class="font-semibold text-gray-900 mb-1">撐 3 年、10 年、30 年，總共差多少</h2>
+      <p class="text-xs text-gray-400 mb-4">每個月差的金額用上面的數字，只換要撐的年數；差額成長率也套用。</p>
+      <div id="compare" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- Detail -->
+    <details class="mb-8">
+      <summary class="cursor-pointer text-sm font-medium text-brand select-none mb-3">計算明細（用你填的數字一步步算）</summary>
+      <div id="detail" class="mt-3 text-sm text-gray-600 leading-relaxed space-y-1"></div>
+    </details>
+
+    <!-- Note -->
+    <div class="rounded-2xl border border-gray-200 p-6 mb-8 text-sm text-gray-600 leading-relaxed space-y-2">
+      <p class="font-semibold text-gray-900">💡 這個計算機的假設與限制</p>
+      <p><strong>勞保失能年金：</strong>平均月投保薪資 × 年資 × 1.55%，不足 4,000 元按 4,000 元發給（勞工保險條例 §53）。這裡把平均月投保薪資當成你填的投保薪資（假設加保期間一直是這個級距）；年資填 0 或投保薪資填 0，視為沒有加保，年金算 0。<strong>年金要被認定「終身不能工作」才領得到</strong>：失能狀況列在附表標有終身無工作能力的項目，或經個別評估（依勞保局常見問答：整體失能第 1～7 級、工作能力減損 70% 以上、無法返回職場，三者缺一就改發一次金）。眷屬加發（每位 25%、最多 50%）這裡沒有算。</p>
+      <p><strong>每個月差多少：</strong>必要月開銷 − 勞保年金 − 其他每月固定收入；小於 0 就當作沒有缺口。月開銷是你自己估的失能後必要支出，不含看護費。</p>
+      <p><strong>總數：</strong>每個月差額 × 12 × 年數；差額每年成長率大於 0 時，第 t 年（從第 0 年起）差額乘上 (1＋成長率) 的 t 次方。年數取整數。<strong>沒有折現、沒有稅、不含年金核定前的空窗期。</strong></p>
+      <p><strong>只領一次金：</strong>一次金 ＝ 投保薪資 ÷ 30 × 給付日數（失能給付標準 §5：1 級 1,200 日、2 級 1,000、3 級 840、4 級 740、5 級 640、6 級 540、7 級 440、8 級 360、9 級 280、10 級 220、11 級 160、12 級 100、13 級 60、14 級 40、15 級 30）。可撐月數 ＝ 一次金 ÷（月開銷 − 其他每月固定收入）。這個算法不含傷病給付。</p>
+      <p><strong>年金核定前的備用金：</strong>勞保傷病給付是投保薪資的 50%，要住院才給，最長 6 個月，年資滿 1 年再加 6 個月。這裡用「只靠傷病給付撐滿能領的月數」估（年資 1 年以上 12 個月、不到 1 年 6 個月）：每月（月開銷 − 其他收入 − 投保薪資 × 50%）× 月數，是<strong>備用金要先扛的量級</strong>；沒住院或領完之後，每月就是整個月開銷。</p>
+      <p><strong>怎麼比資產：</strong>可動用的資產小於 3 年的總數 → 優先靠保險；介於 3 年與你要撐的年數的總數之間 → 保險補一部分、資產負責其餘；超過你要撐的年數的總數 → 可以考慮自己扛。這是示範怎麼判斷，不是建議，也不是商品推薦。</p>
+      <p>影片：EP73（月薪八萬完全失能，勞保一個月只給七千多）。規則以勞保局與全國法規資料庫最新公告為準，查證日 2026 年 12 月。</p>
+    </div>
+
+    <!-- Disclaimer + CTA -->
+    <p class="text-xs text-gray-400 leading-relaxed mb-6">
+      本計算機僅供一般資訊參考，採用簡化假設（固定投保薪資、年金核得下來、不含眷屬加給、不含折現與稅、不含年金核定前的空窗期），不構成投資、稅務或法律建議。實際給付以勞保局核定為準。資料全部在你的瀏覽器裡計算，不會送出。
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/articles/ep73-disability-insurance-gap" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark transition-colors">讀 EP73 文章 →</a>
+      <a href="/tools/human-capital-calculator" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">投資收益追上薪水計算機</a>
+      <a href="/tools" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">看其他工具</a>
+    </div>
+
+  </div>
+
+  <script is:inline>
+    // ===== PURE CALC START（純函式，不碰 DOM，可整段抽出來單獨執行）=====
+    var DG_LIMITS = {
+      spend:   { min: 0, max: 5000000, def: 50000, label: '月開銷' },
+      insured: { min: 0, max: 45800,   def: 45800, label: '投保薪資' },
+      years:   { min: 0, max: 60,      def: 10,    label: '年資' },
+      other:   { min: 0, max: 5000000, def: 0,     label: '其他收入' },
+      span:    { min: 1, max: 60,      def: 30,    label: '要撐幾年' },
+      growth:  { min: -10, max: 30,    def: 0,     label: '差額成長' },
+      care:    { min: 0, max: 1000000, def: 0,     label: '看護費' },
+      assets:  { min: 0, max: 1e10,    def: 0,     label: '可動用資產' }
+    };
+    var DG_RATE = 0.0155;
+    var DG_FLOOR = 4000;
+    var DG_DAYS = [0, 1200, 1000, 840, 740, 640, 540, 440, 360, 280, 220, 160, 100, 60, 40, 30];
+
+    // 把任意輸入轉成數字；支援千分位、全形、NT$、元、「萬」、「億」、%；回傳 NaN 代表無法解讀
+    function parseNum(raw) {
+      if (typeof raw === 'number') return raw;
+      if (raw === null || raw === undefined) return NaN;
+      var s = String(raw).normalize('NFKC').replace(/[,\s]/g, '').replace(/NT\$|\$|元|%/gi, '');
+      if (s === '') return NaN;
+      var mult = 1;
+      if (/億$/.test(s)) { mult = 1e8; s = s.slice(0, -1); }
+      else if (/萬$/.test(s)) { mult = 10000; s = s.slice(0, -1); }
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
+      return Number(s) * mult;
+    }
+
+    // 夾住單一欄位；optional 欄位空白回傳 null
+    function clampField(key, raw, optional) {
+      var L = DG_LIMITS[key];
+      var fmt = function (n) { return n.toLocaleString('en-US'); };
+      var blank = (raw === null || raw === undefined || String(raw).trim() === '');
+      if (optional && blank) return { value: null, note: '' };
+      var v = parseNum(raw);
+      if (Number.isNaN(v)) {
+        return { value: optional ? null : L.def, note: (blank ? '還沒填，' : '看不懂這個數字，') + (optional ? '這次不算。' : '暫時用預設值 ' + fmt(L.def) + '。') };
+      }
+      if (v === Infinity || v > L.max) return { value: L.max, note: '超過上限，已改用 ' + fmt(L.max) + '。' };
+      if (v === -Infinity || v < L.min) return { value: L.min, note: '低於下限，已改用 ' + fmt(L.min) + '。' };
+      return { value: v, note: '' };
+    }
+
+    // 勞保失能年金（月）：投保薪資 × 年資 × 1.55%，不足 4,000 補 4,000；沒有加保（年資或薪資為 0）算 0
+    function pensionMonthly(insured, years) {
+      if (!(insured > 0) || !(years > 0)) return 0;
+      return Math.max(insured * years * DG_RATE, DG_FLOOR);
+    }
+
+    // 一次金：投保薪資 ÷ 30 × 給付日數
+    function lumpSum(insured, grade) {
+      var g = Math.min(Math.max(Math.round(grade), 1), 15);
+      return insured / 30 * DG_DAYS[g];
+    }
+
+    // 撐 n 年的總數：每月差額 × 12，第 t 年（t 從 0）乘 (1+g)^t；n 取整數、上限 60
+    function totalGap(monthlyGap, n, g) {
+      var nn = Math.min(Math.max(Math.round(n), 0), 60);
+      var total = 0;
+      for (var t = 0; t < nn; t++) total += monthlyGap * 12 * Math.pow(1 + g, t);
+      return total;
+    }
+
+    function calc(spend, insured, years, other, span, growth, care, assets, grade) {
+      var f = {
+        spend: clampField('spend', spend), insured: clampField('insured', insured), years: clampField('years', years),
+        other: clampField('other', other), span: clampField('span', span), growth: clampField('growth', growth),
+        care: clampField('care', care, true), assets: clampField('assets', assets, true)
+      };
+      var S = f.spend.value, I = f.insured.value, Y = f.years.value, O = f.other.value;
+      var N = Math.round(f.span.value), g = f.growth.value / 100;
+      var careV = (f.care.value === null || f.care.value === 0) ? null : f.care.value, assetsV = f.assets.value;
+      var covered = I > 0 && Y > 0;
+      var gr = Math.min(Math.max(Math.round(Number(grade) || 7), 1), 15);
+      var notes = { spend: f.spend.note, insured: f.insured.note, years: f.years.note, other: f.other.note,
+                    span: f.span.note, growth: f.growth.note, care: f.care.note, assets: f.assets.note };
+      if (f.span.note === '' && f.span.value !== N) notes.span = '小數已四捨五入成 ' + N + ' 年。';
+
+      var pension = pensionMonthly(I, Y);
+      var rawGap = S - pension - O;
+      var gap = Math.max(rawGap, 0);
+      var coverage = S > 0 ? pension / S : 0;
+      var total = totalGap(gap, N, g);
+      var rows = [3, 10, 30];
+      if (rows.indexOf(N) < 0) rows.push(N);
+      rows.sort(function (a, b) { return a - b; });
+      var compare = rows.map(function (n) { return { years: n, total: totalGap(gap, n, g), withCare: careV === null ? null : totalGap(gap + careV, n, g) }; });
+      var lump = covered ? lumpSum(I, gr) : 0;
+      var baseNeed = Math.max(S - O, 0);
+      var lumpMonths = (covered && baseNeed > 0) ? lump / baseNeed : null;
+      var sickMonths = covered ? (Y >= 1 ? 12 : 6) : 0;
+      var sickGap = covered ? Math.max(S - O - I * 0.5, 0) : Math.max(S - O, 0);
+      var sick12 = sickGap * sickMonths;
+      var tier = null;
+      if (assetsV !== null) {
+        var lowN = Math.min(3, N), t3 = totalGap(gap, lowN, g), tN = total;
+        if (gap <= 0) tier = 'none';
+        else if (assetsV >= tN) tier = 'self';
+        else if (assetsV >= t3) tier = 'share';
+        else tier = 'insure';
+      }
+      return {
+        inputs: { spend: S, insured: I, years: Y, other: O, span: N, growth: g, care: careV, assets: assetsV, grade: gr, days: DG_DAYS[gr] },
+        notes: notes, pension: pension, rawGap: rawGap, gap: gap, coverage: coverage, total: total,
+        compare: compare, lump: lump, lumpMonths: lumpMonths, sickGap: sickGap, sick12: sick12, sickMonths: sickMonths, covered: covered, lowN: Math.min(3, N),
+        careMonthly: careV === null ? null : gap + careV, careYear: careV === null ? null : (gap + careV) * 12, tier: tier
+      };
+    }
+    // ===== PURE CALC END =====
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var num = function (n) { return Math.round(n).toLocaleString('en-US'); };
+      var wan = function (n) {
+        var m = n / 10000;
+        if (Math.abs(m) >= 10000) return (Math.round(m / 100) / 100).toLocaleString('en-US') + ' 億';
+        return Math.round(m).toLocaleString('en-US') + ' 萬';
+      };
+      var pct = function (x) { return (Math.round(x * 1000) / 10).toFixed(1) + '%'; };
+      var KEYS = ['spend', 'insured', 'years', 'other', 'span', 'growth', 'care', 'assets'];
+
+      function render() {
+        var r = calc($('spend').value, $('insured').value, $('years').value, $('other').value, $('span').value,
+                     $('growth').value, $('care').value, $('assets').value, $('grade').value);
+        var inp = r.inputs;
+        KEYS.forEach(function (k) { $('w-' + k).textContent = r.notes[k] || ''; });
+
+        var c1s = inp.insured > 0 && inp.years > 0
+          ? '投保 ' + num(inp.insured) + ' × 年資 ' + inp.years + ' × 1.55%' + (inp.insured * inp.years * 0.0155 < 4000 ? '，不足 4,000，補到 4,000' : '') + '；占月開銷 ' + pct(r.coverage)
+          : '沒有加保（年資或投保薪資為 0），勞保年金算 0';
+        var c2v = r.gap > 0 ? num(r.gap) + ' 元' : '沒有缺口';
+        var c2s = r.gap > 0
+          ? '月開銷 ' + num(inp.spend) + ' − 勞保年金 ' + num(r.pension) + (inp.other > 0 ? ' − 其他收入 ' + num(inp.other) : '')
+          : (r.rawGap < -0.5 ? '勞保年金加其他固定收入，已經蓋過月開銷（多出 ' + num(-r.rawGap) + ' 元的餘裕）' : '勞保年金加其他固定收入，剛好蓋過月開銷');
+        $('cards').innerHTML =
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">勞保失能年金（每月）</div>' +
+            '<div class="text-2xl font-bold text-gray-900">' + num(r.pension) + ' 元</div>' +
+            '<div class="text-xs text-gray-500 mt-1">' + c1s + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-brand bg-brand/5 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">每個月還差多少</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + c2v + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">' + c2s + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5">' +
+            '<div class="text-sm font-medium text-gray-600 mb-1">撐 ' + inp.span + ' 年，總共差</div>' +
+            '<div class="text-2xl font-bold" style="color:#C5611A">' + wan(r.total) + '</div>' +
+            '<div class="text-xs text-gray-500 mt-1">' + (r.gap > 0 ? num(r.total) + ' 元' + (inp.growth !== 0 ? '（差額每年成長 ' + Math.round(inp.growth * 1000) / 10 + '%）' : '（沒算通膨）') : '沒有缺口，總數 0') + '</div>' +
+          '</div>';
+
+        var items = [];
+        items.push('<li>勞保失能年金約 <strong>' + num(r.pension) + ' 元／月</strong>，只補到月開銷的 ' + pct(r.coverage) + '。<strong>前提是年金核得下來</strong>（被認定終身不能工作）；核不下來、改領一次金的人，缺口比這裡的算法大。</li>');
+        if (!r.covered) items.push('<li>年資或投保薪資填 0，代表沒有加保，<strong>沒有勞保的一次金和傷病給付</strong>，缺口就是整個月開銷。</li>');
+        else if (r.lumpMonths === null) items.push('<li>只領第 ' + inp.grade + ' 級一次金約 ' + num(r.lump) + ' 元；你填的其他收入已蓋過月開銷，無法算可撐幾個月。</li>');
+        else items.push('<li>如果只領第 ' + inp.grade + ' 級（' + inp.days + ' 日）一次金，約 <strong>' + num(r.lump) + ' 元</strong>，月開銷扣掉其他收入後每月 ' + num(Math.max(inp.spend - inp.other, 0)) + ' 元，大約撐 <strong>' + (Math.round(r.lumpMonths * 10) / 10) + ' 個月</strong>，之後每個月差的是整個金額。</li>');
+        if (r.covered && r.sickGap <= 0) items.push('<li>年金核下來之前：傷病給付（投保薪資的一半）加你填的其他收入，已經蓋得過月開銷，這段不需要先扛。</li>');
+        else if (r.covered) items.push('<li>年金核下來之前：勞保傷病給付是投保薪資的一半，要住院才給，最長 6 個月，年資滿 1 年再加 6 個月（你的年資最長 ' + r.sickMonths + ' 個月）。只靠它撐滿 ' + r.sickMonths + ' 個月，每月差 ' + num(r.sickGap) + ' 元，共約 <strong>' + wan(r.sick12) + '</strong>，這是備用金要先扛的量級；沒住院或領完之後，每月就是整個 ' + num(Math.max(inp.spend - inp.other, 0)) + ' 元。</li>');
+        if (r.careMonthly !== null) items.push('<li>加上看護費 ' + num(inp.care) + ' 元，每個月要準備約 <strong>' + num(r.careMonthly) + ' 元</strong>，一年約 ' + wan(r.careYear) + '（沒扣長照補助；住機構時機構費用已含食宿，月開銷要把食宿扣掉，不能直接相加）。</li>');
+        if (r.tier !== null) {
+          var tmap = {
+            none: '你的勞保年金加其他收入已經蓋過月開銷，沒有缺口，不需要用資產去補。',
+            self: '你填的可動用資產 ' + wan(inp.assets) + ' 不低於撐 ' + inp.span + ' 年的總數 ' + wan(r.total) + '，<strong>可以考慮自己扛</strong>，失能險不是必要。',
+            share: '你填的可動用資產 ' + wan(inp.assets) + ' 介於撐 ' + r.lowN + ' 年與撐 ' + inp.span + ' 年的總數之間，<strong>可以考慮保險補一部分、資產負責其餘</strong>，比例看你能承擔多少。',
+            insure: '你填的可動用資產 ' + wan(inp.assets) + ' 不到撐 ' + r.lowN + ' 年的總數，<strong>資產撐不起，優先靠保險</strong>。'
+          };
+          items.push('<li>' + tmap[r.tier] + (inp.care !== null ? '（這個比較不含看護費；有照顧需求的人，門檻要往上調。）' : '') + '（這是示範怎麼判斷，不是建議，也不是商品推薦。）</li>');
+        }
+        items.push('<li>買失能險真正要對的是<strong>每個月給你多少、最長給到幾歲、失能到什麼程度才賠</strong>，不是總保額；總數只是讓你有個規模的概念。這裡沒有算眷屬加給、折現、稅，也沒有算年金核定前的空窗期。</li>');
+        $('insight').innerHTML = '<p class="font-semibold text-gray-900 mb-2">📌 怎麼讀這個結果</p><ul class="list-disc pl-5 space-y-1 text-gray-700">' + items.join('') + '</ul>';
+
+        var hasCare = r.compare.length > 0 && r.compare[0].withCare !== null;
+        var rowsHtml = r.compare.map(function (c) {
+          var mine = c.years === inp.span ? ' class="bg-brand/5 font-semibold"' : '';
+          return '<tr' + mine + '><td class="py-2 pr-4 text-gray-600">' + c.years + ' 年' + (c.years === inp.span ? '（你填的）' : '') + '</td>' +
+                 '<td class="py-2 px-4 text-right">' + wan(c.total) + '</td>' +
+                 (hasCare ? '<td class="py-2 pl-4 text-right">' + wan(c.withCare) + '</td>' : '') + '</tr>';
+        }).join('');
+        $('compare').innerHTML =
+          '<table class="w-full text-sm border-collapse"><thead><tr class="text-left text-gray-500 border-b border-gray-200">' +
+          '<th class="py-2 pr-4 font-medium">要撐多久</th><th class="py-2 px-4 font-medium text-right">總共差</th>' +
+          (hasCare ? '<th class="py-2 pl-4 font-medium text-right">加看護費</th>' : '') + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+
+        $('detail').innerHTML =
+          '<p>1. 勞保失能年金 ＝ 投保薪資 ' + num(inp.insured) + ' × 年資 ' + inp.years + ' × 1.55% ＝ ' + num(inp.insured * inp.years * 0.0155) + '；' +
+            (inp.insured > 0 && inp.years > 0 ? (inp.insured * inp.years * 0.0155 < 4000 ? '不足 4,000，按 4,000 發給' : '高於 4,000，不用補') : '沒有加保，算 0') + '，所以每月 <strong>' + num(r.pension) + '</strong>。</p>' +
+          '<p>2. 每個月差多少 ＝ 月開銷 ' + num(inp.spend) + ' − 勞保年金 ' + num(r.pension) + ' − 其他收入 ' + num(inp.other) + ' ＝ ' + num(r.rawGap) + (r.rawGap < 0 ? '，小於 0，當作沒有缺口' : '') + '。</p>' +
+          '<p>3. 撐 ' + inp.span + ' 年的總數 ＝ 每月差額（約 ' + num(r.gap) + '）× 12 × ' + inp.span + ' 年' + (inp.growth !== 0 ? '，每年再乘上 (1＋' + Math.round(inp.growth * 1000) / 10 + '%) 的次方' : '') + ' ＝ ' + num(r.total) + ' 元。</p>' +
+          (r.covered ? '<p>4. 一次金（第 ' + inp.grade + ' 級）＝ ' + num(inp.insured) + ' ÷ 30 × ' + inp.days + ' 日 ＝ ' + num(r.lump) + ' 元。</p>' : '<p>4. 沒有加保，沒有勞保一次金。</p>') +
+          (r.covered ? '<p>5. 傷病給付期間每月差 ＝ ' + num(inp.spend) + ' − ' + num(inp.other) + ' − 投保薪資的一半 ' + num(inp.insured * 0.5) + ' ＝ ' + num(r.sickGap) + '；× ' + r.sickMonths + ' 個月 ＝ ' + num(r.sick12) + ' 元。</p>' : '<p>5. 沒有加保，沒有勞保傷病給付。</p>');
+      }
+
+      KEYS.forEach(function (id) { $(id).addEventListener('input', render); });
+      $('grade').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>
