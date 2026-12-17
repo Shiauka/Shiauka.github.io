@@ -196,6 +196,8 @@ EP42 的 180 萬是 5 萬 × 36 個月，沒扣勞保；這裡是年金核下來
 - [每月多出來的 3 萬，先還卡債還是先投資？](/articles/ep66-financial-order)
 - [年薪 150 萬的 30 歲，工作值約 3,200 萬：帳戶那 300 萬不到一成](/articles/ep71-human-capital)
 
+下一篇：[台股一週跌一成，可以加碼嗎？三階規則怎麼訂，儀表板怎麼設定](/articles/ep74-defense-bucket-ladder)
+
 ---
 
 ## 資料來源與注意
