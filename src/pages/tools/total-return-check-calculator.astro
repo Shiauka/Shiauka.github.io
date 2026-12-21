@@ -1,0 +1,455 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="含息報酬與配息率檢查計算機"
+  description="填入買進價、現價、領到的配息，算出含息報酬與只看價格的報酬、年化配息率（買進價算與現價算）、月領生活費的提領率，並可和同期同金額的另一檔對照——對應 EP76。純前端計算，不送資料。"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 overflow-x-hidden">
+
+    <!-- Hero -->
+    <div class="mb-8">
+      <p class="text-brand font-medium text-sm uppercase tracking-wide mb-2">Tools · 對應 EP76</p>
+      <h1 class="text-3xl font-bold mb-3">含息報酬與配息率檢查計算機</h1>
+      <p class="text-gray-600 leading-relaxed">
+        看月配息的商品，配息率只告訴你「它打算還你多少」，含息報酬才告訴你「資產有沒有變多」。
+        填入買進價、現價和這段期間領到的配息，算出兩種報酬、兩種配息率，以及如果每個月要領生活費，一年等於從現在的資產拿走多少比例。
+        下面的預設值是 EP76 的 00406A 範例，<strong>請改成你自己的數字</strong>。
+      </p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="rounded-2xl border border-gray-200 p-5 sm:p-6 mb-8 bg-gray-50/60">
+      <h2 class="font-semibold text-gray-900 mb-1">你的持有狀況</h2>
+      <p class="text-xs text-amber-700 mb-4">預設值是範例（EP76 的 00406A，2026 年 6 月 11 日掛牌首日收盤買進、算到 12 月 18 日），請改成你自己的數字。</p>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block min-w-0">
+          <span class="text-sm text-gray-600">買進價（元／股）</span>
+          <input id="buyPrice" type="number" inputmode="decimal" step="any" value="9.64"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">範例：掛牌首日收盤 9.64。多次買進請填平均成本。</span>
+        </label>
+        <label class="block min-w-0">
+          <span class="text-sm text-gray-600">現價（元／股）</span>
+          <input id="currentPrice" type="number" inputmode="decimal" step="any" value="6.34"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">範例：12 月 18 日收盤 6.34。</span>
+        </label>
+
+        <div class="block min-w-0">
+          <span class="text-sm text-gray-600">投入多少（二選一）</span>
+          <select id="sizeMode" class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 bg-white focus:border-brand outline-none">
+            <option value="amount" selected>填投入金額（元）</option>
+            <option value="shares">填持有股數（股）</option>
+          </select>
+        </div>
+        <div class="block min-w-0">
+          <label id="sizeLabel" for="amount" class="text-sm text-gray-600">投入金額（元）</label>
+          <input id="amount" type="number" inputmode="decimal" step="any" value="5000000"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <input id="shares" type="number" inputmode="decimal" step="any" value="518672" style="display:none"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span id="sizeHint" class="text-xs text-gray-400">範例：500 萬請填 5000000（單位是元，不能輸入「萬」）。填金額時，股數 = 金額 ÷ 買進價（可有小數，不湊整股）。</span>
+        </div>
+
+        <div class="block min-w-0">
+          <span class="text-sm text-gray-600">持有期間領到的配息（二選一）</span>
+          <select id="divMode" class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 bg-white focus:border-brand outline-none">
+            <option value="perShare" selected>每股合計（元）</option>
+            <option value="total">總共領到多少元</option>
+          </select>
+        </div>
+        <div class="block min-w-0">
+          <label id="divLabel" for="divPerShare" class="text-sm text-gray-600">每股合計配息（元）</label>
+          <input id="divPerShare" type="number" inputmode="decimal" step="any" value="0.68"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <input id="divTotal" type="number" inputmode="decimal" step="any" value="352697" style="display:none"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">範例：半年 5 次除息，每股合計 0.68 元。以除息日或入帳日算，由你填的數字決定。</span>
+        </div>
+
+        <label class="block min-w-0">
+          <span class="text-sm text-gray-600">最近一次每期配息（元／股）</span>
+          <input id="lastDiv" type="number" inputmode="decimal" step="any" value="0.138"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">範例：0.138。用來算年化配息率。</span>
+        </label>
+        <label class="block min-w-0">
+          <span class="text-sm text-gray-600">每年配幾次（次）</span>
+          <input id="freq" type="number" inputmode="numeric" step="1" value="12"
+            class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">月配 12、季配 4、半年配 2、年配 1。</span>
+        </label>
+
+        <label class="block min-w-0 sm:col-span-2">
+          <span class="text-sm text-gray-600">想每月領多少生活費（元）</span>
+          <input id="living" type="number" inputmode="decimal" step="any" value="50000"
+            class="mt-1 w-full min-w-0 sm:max-w-xs rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+          <span class="text-xs text-gray-400">範例：5 萬。填 0 就不算提領那一段。</span>
+        </label>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-gray-200">
+        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+          <input id="benchOn" type="checkbox" checked class="rounded border-gray-300" />
+          加入對照基準：同期、同金額買另一檔
+        </label>
+        <div id="benchBox" class="grid sm:grid-cols-3 gap-4 mt-3">
+          <label class="block min-w-0">
+            <span class="text-sm text-gray-600">對照買進價（元）</span>
+            <input id="bBuy" type="number" inputmode="decimal" step="any" value="99.85"
+              class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+            <span class="text-xs text-gray-400">範例：0050，6/11 收盤 99.85。</span>
+          </label>
+          <label class="block min-w-0">
+            <span class="text-sm text-gray-600">對照現價（元）</span>
+            <input id="bNow" type="number" inputmode="decimal" step="any" value="90"
+              class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+            <span class="text-xs text-gray-400">範例：12/18 收盤 90。</span>
+          </label>
+          <label class="block min-w-0">
+            <span class="text-sm text-gray-600">對照每股合計配息（元）</span>
+            <input id="bDiv" type="number" inputmode="decimal" step="any" value="0.6"
+              class="mt-1 w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
+            <span class="text-xs text-gray-400">範例：7/21 除息 0.6。</span>
+          </label>
+        </div>
+      </div>
+
+      <p id="notice" class="text-xs text-amber-700 mt-4 leading-relaxed"></p>
+      <p class="text-xs text-gray-400 mt-3 leading-relaxed">不含稅、手續費，也不含再投入；配息以除息日或入帳日哪個口徑算，由你自己填的數字決定。含息報酬 =（市值 + 領到的配息）÷ 投入 − 1。</p>
+    </div>
+
+    <!-- Verdict cards -->
+    <div id="cards" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+
+    <!-- Insight -->
+    <div id="insight" class="rounded-2xl border border-brand/30 bg-brand/5 p-5 mb-8 text-sm leading-relaxed break-words"></div>
+
+    <!-- Details -->
+    <details class="mb-8" open>
+      <summary class="cursor-pointer text-sm font-medium text-brand select-none mb-3">▸ 逐項明細（小數都在這裡）</summary>
+      <div id="detail" class="space-y-6 mt-3"></div>
+    </details>
+
+    <!-- Note -->
+    <div class="rounded-2xl border border-gray-200 p-5 sm:p-6 mb-8 text-sm text-gray-600 leading-relaxed space-y-2">
+      <p class="font-semibold text-gray-900">💡 說明</p>
+      <p><strong>兩種配息率的差別：</strong>年化配息率 = 每期配息 × 每年次數 ÷ 價格。分母用買進價，是「當初買的時候看到的數字」；分母用現價，是「現在手上這筆資產每年配出多少比例」。配息沒變，價格變了，兩個數字就會不同。</p>
+      <p><strong>提領率與 3.5%：</strong>提領率是一年領出的錢，除以那一刻的資產。這裡用 3.5% 反推，是 EP61、EP62 用的算法：假設含息總報酬、賣一點股票來領，要準備的資產 = 一年生活費 ÷ 3.5%。它和「用配息率反推」前提不同，所以兩個答案可以差很多。</p>
+      <p><strong>配息不計再投入：</strong>這裡假設領到的配息是現金，放在一旁，不再買回去，所以不計它之後可能產生的報酬或損失。</p>
+      <p><strong>稅與費用只列提示、不計入：</strong>ETF 賣出有 0.1% 證交稅；配息若屬股利所得，單次給付達 2 萬元會扣 2.11% 補充保費；每一期要看配息通知書。以上都不在上面的數字裡，另有手續費也不計。</p>
+      <p>想看這組例子的來龍去脈，見 <a class="text-brand hover:underline" href="/articles/ep76-00406a-covered-call-income-etf">EP76 文章</a>。</p>
+    </div>
+
+    <!-- Disclaimer + CTA -->
+    <p class="text-xs text-gray-400 leading-relaxed mb-6">
+      本計算機僅供一般資訊參考，只依你填的數字做算術，不判定好壞、不構成投資、稅務或法律建議。不含稅、手續費與再投入；過去績效不代表未來結果。所有計算都在你的瀏覽器內完成，不會傳送任何資料。
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/articles/ep76-00406a-covered-call-income-etf" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark transition-colors">讀 EP76 文章 →</a>
+      <a href="/tools/retirement-number-calculator" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">算我的財務自由數字</a>
+      <a href="/tools" class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-brand transition-colors">看其他工具</a>
+    </div>
+
+  </div>
+
+  <script is:inline>
+    // ===== PURE START（無 DOM 依賴，可整段抽出測試；用法：computeTotalReturn(raw)）=====
+    var WD_RATE = 0.035;
+    function toNum(v) {
+      if (typeof v === 'number') return isFinite(v) ? v : NaN;
+      if (typeof v !== 'string') return NaN;
+      var s = v.trim();
+      if (s === '') return NaN;
+      var n = Number(s);
+      return isFinite(n) ? n : NaN;
+    }
+    // 四捨五入到顯示精度（百分比：1 位小數）。避免 -0。
+    function pct1(frac) { var x = Math.round(frac * 1000) / 10; return x === 0 ? 0 : x; }
+    function round1(x) { var y = Math.round(x * 10) / 10; return y === 0 ? 0 : y; }
+    // 必填正數欄位：空白／0／負／非數字 -> 錯誤；超出上限 -> 夾到上限並註記
+    function fieldPositive(raw, min, max, label, key, errors, notes) {
+      var n = toNum(raw);
+      if (!(n > 0)) { errors.push({ field: key, msg: label + '請填大於 0 的數字' }); return null; }
+      if (n < min) { notes.push({ field: key, msg: label + '最小採用 ' + min, used: min }); return min; }
+      if (n > max) { notes.push({ field: key, msg: label + '超出範圍，改採上限 ' + max, used: max }); return max; }
+      return n;
+    }
+    // 非負欄位：空白視為 0（註記）；負數改 0；超上限夾到上限
+    function fieldNonNeg(raw, max, label, key, notes) {
+      var n = toNum(raw);
+      if (isNaN(n)) { notes.push({ field: key, msg: label + '空白或不是數字，視為 0', used: 0 }); return 0; }
+      if (n < 0) { notes.push({ field: key, msg: label + '不能是負數，改採 0', used: 0 }); return 0; }
+      if (n > max) { notes.push({ field: key, msg: label + '超出範圍，改採上限 ' + max, used: max }); return max; }
+      return n;
+    }
+
+    function computeTotalReturn(raw) {
+      raw = raw || {};
+      var errors = [], notes = [], used = {};
+      var P_MAX = 100000, MONEY_MAX = 1e10;
+
+      var buy = fieldPositive(raw.buyPrice, 0.01, P_MAX, '買進價', 'buyPrice', errors, notes);
+      var now = fieldPositive(raw.currentPrice, 0.01, P_MAX, '現價', 'currentPrice', errors, notes);
+      var sizeMode = raw.sizeMode === 'shares' ? 'shares' : 'amount';
+      var amount = null, shares = null;
+      if (sizeMode === 'amount') amount = fieldPositive(raw.amount, 1, MONEY_MAX, '投入金額', 'amount', errors, notes);
+      else shares = fieldPositive(raw.shares, 0.0001, MONEY_MAX, '持有股數', 'shares', errors, notes);
+      var divMode = raw.divMode === 'total' ? 'total' : 'perShare';
+      var divPerShareIn = null, divTotalIn = null;
+      if (divMode === 'perShare') divPerShareIn = fieldNonNeg(raw.divPerShare, P_MAX, '每股配息', 'divPerShare', notes);
+      else divTotalIn = fieldNonNeg(raw.divTotal, MONEY_MAX, '領到的配息總額', 'divTotal', notes);
+      var lastDiv = fieldNonNeg(raw.lastDiv, P_MAX, '最近一期配息', 'lastDiv', notes);
+      var freqN = toNum(raw.freq), freq;
+      if (isNaN(freqN)) { freq = 12; notes.push({ field: 'freq', msg: '每年配息次數空白，採 12', used: 12 }); }
+      else {
+        freq = Math.round(freqN);
+        if (freq < 1) freq = 1; if (freq > 52) freq = 52;
+        if (freq !== freqN) notes.push({ field: 'freq', msg: '每年配息次數限整數 1 到 52，改採 ' + freq, used: freq });
+      }
+      var living = fieldNonNeg(raw.living, 1e8, '每月生活費', 'living', notes);
+
+      used = { buyPrice: buy, currentPrice: now, sizeMode: sizeMode, amount: amount, shares: shares,
+               divMode: divMode, divPerShare: divPerShareIn, divTotal: divTotalIn, lastDiv: lastDiv, freq: freq, living: living };
+
+      if (errors.length) return { ok: false, errors: errors, notes: notes, used: used, r: null };
+
+      var invested, sh;
+      if (sizeMode === 'amount') { invested = amount; sh = amount / buy; }
+      else { sh = shares; invested = shares * buy; }
+      var mv = sh * now;
+      var divTotal = divMode === 'perShare' ? divPerShareIn * sh : divTotalIn;
+      var divPerShare = sh > 0 ? divTotal / sh : 0;
+      var total = mv + divTotal;
+      var priceRet = now / buy - 1;
+      var totalRet = total / invested - 1;
+      var priceRetPct = pct1(priceRet), totalRetPct = pct1(totalRet);
+      var divContribPP = round1(totalRetPct - priceRetPct); // 以顯示精度相減，三個數字看起來對得上
+
+      var annualDivPerShare = lastDiv * freq;
+      var yieldBuy = annualDivPerShare / buy;
+      var yieldNow = annualDivPerShare / now;
+      var yieldBuyPct = pct1(yieldBuy), yieldNowPct = pct1(yieldNow);
+      var yieldGapPP = round1(yieldNowPct - yieldBuyPct);
+      var annualDivCash = annualDivPerShare * sh;
+
+      var annualLiving = living * 12;
+      var wdOnMv = mv > 0 ? annualLiving / mv : 0;
+      var wdOnInvested = invested > 0 ? annualLiving / invested : 0;
+      var req35 = annualLiving > 0 ? annualLiving / WD_RATE : null;
+      var reqYieldNow = (annualLiving > 0 && yieldNow > 0) ? annualLiving / yieldNow : null;
+      var reqYieldBuy = (annualLiving > 0 && yieldBuy > 0) ? annualLiving / yieldBuy : null;
+      var multiple = (req35 !== null && reqYieldNow !== null) ? req35 / reqYieldNow : null;
+      var multipleBuy = (req35 !== null && reqYieldBuy !== null) ? req35 / reqYieldBuy : null;
+      var mvVs35 = req35 !== null ? mv / req35 : null;
+
+      var r = {
+        shares: sh, invested: invested, mv: mv, divTotal: divTotal, divPerShare: divPerShare, total: total, diff: total - invested,
+        priceRet: priceRet, totalRet: totalRet, priceRetPct: priceRetPct, totalRetPct: totalRetPct, divContribPP: divContribPP,
+        yieldBuy: yieldBuy, yieldNow: yieldNow, yieldBuyPct: yieldBuyPct, yieldNowPct: yieldNowPct, yieldGapPP: yieldGapPP,
+        annualDivCash: annualDivCash,
+        annualLiving: annualLiving, wdOnMv: wdOnMv, wdOnInvested: wdOnInvested,
+        wdOnMvPct: pct1(wdOnMv), wdOnInvestedPct: pct1(wdOnInvested),
+        req35: req35, reqYieldNow: reqYieldNow, reqYieldBuy: reqYieldBuy,
+        multiple: multiple, multipleBuy: multipleBuy, mvVs35: mvVs35,
+        bench: null, benchError: null
+      };
+
+      if (raw.benchOn) {
+        var bE = [], bN = [];
+        var bb = fieldPositive(raw.bBuy, 0.01, P_MAX, '對照買進價', 'bBuy', bE, bN);
+        var bn = fieldPositive(raw.bNow, 0.01, P_MAX, '對照現價', 'bNow', bE, bN);
+        var bd = fieldNonNeg(raw.bDiv, P_MAX, '對照每股配息', 'bDiv', bN);
+        used.bBuy = bb; used.bNow = bn; used.bDiv = bd;
+        notes = notes.concat(bN);
+        if (bE.length) { r.benchError = bE[0].msg; }
+        else {
+          var bPrice = bn / bb - 1;
+          var bTotal = (bn + bd) / bb - 1; // 同金額：含息報酬與股數無關
+          var bPricePct = pct1(bPrice), bTotalPct = pct1(bTotal);
+          var bTotalValue = invested * (1 + bTotal);
+          r.bench = { priceRetPct: bPricePct, totalRetPct: bTotalPct, totalValue: bTotalValue,
+                      gapPP: round1(totalRetPct - bTotalPct), gapValue: total - bTotalValue };
+        }
+      }
+      return { ok: true, errors: [], notes: notes, used: used, r: r };
+    }
+    // ===== PURE END =====
+
+    // ===== UI =====
+    (function () {
+      if (typeof document === 'undefined') return;
+      var $ = function (id) { return document.getElementById(id); };
+      var ids = ['buyPrice','currentPrice','sizeMode','amount','shares','divMode','divPerShare','divTotal','lastDiv','freq','living','benchOn','bBuy','bNow','bDiv'];
+      var MINUS = '−';
+      function sgnPct(x) { return (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x).toFixed(1) + '%'; }
+      function sgnPctInt(frac) { var x = Math.round(frac * 100); return (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x) + '%'; }
+      function pctPlain(x) { return x.toFixed(1) + '%'; }
+      function pctInt(frac) { return Math.round(frac * 100) + '%'; }
+      function ntd(n) { var s = Math.round(Math.abs(n)).toLocaleString('en-US'); return (n < 0 ? MINUS : '') + 'NT$' + s; }
+      function wan(n) {
+        var a = Math.abs(n), sign = n < 0 ? MINUS : '';
+        if (a >= 1e8) return sign + (a / 1e8).toFixed(1) + ' 億';
+        if (a >= 1e6) return sign + Math.round(a / 1e4).toLocaleString('en-US') + ' 萬';
+        return sign + (a / 1e4).toFixed(1) + ' 萬';
+      }
+      function pp(x) { return (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x).toFixed(1); }
+      function readRaw() {
+        return {
+          buyPrice: $('buyPrice').value, currentPrice: $('currentPrice').value,
+          sizeMode: $('sizeMode').value, amount: $('amount').value, shares: $('shares').value,
+          divMode: $('divMode').value, divPerShare: $('divPerShare').value, divTotal: $('divTotal').value,
+          lastDiv: $('lastDiv').value, freq: $('freq').value, living: $('living').value,
+          benchOn: $('benchOn').checked, bBuy: $('bBuy').value, bNow: $('bNow').value, bDiv: $('bDiv').value
+        };
+      }
+      var prevSm = null, prevDm = null;
+      function syncModes() {
+        var sm = $('sizeMode').value, dm = $('divMode').value;
+        if (prevSm !== null && sm !== prevSm) { $(sm === 'amount' ? 'amount' : 'shares').value = ''; }
+        if (prevDm !== null && dm !== prevDm) { $(dm === 'perShare' ? 'divPerShare' : 'divTotal').value = ''; }
+        prevSm = sm; prevDm = dm;
+        $('amount').style.display = sm === 'amount' ? '' : 'none';
+        $('shares').style.display = sm === 'shares' ? '' : 'none';
+        $('sizeLabel').textContent = sm === 'amount' ? '投入金額（元）' : '持有股數（股）';
+        $('sizeLabel').setAttribute('for', sm === 'amount' ? 'amount' : 'shares');
+        $('sizeHint').textContent = sm === 'amount'
+          ? '範例：500 萬。填金額時，股數 = 金額 ÷ 買進價（可有小數，不湊整股）。'
+          : '範例：約 51.9 萬股請填 518672（500 萬 ÷ 9.64）。投入 = 股數 × 買進價。';
+        $('divPerShare').style.display = dm === 'perShare' ? '' : 'none';
+        $('divTotal').style.display = dm === 'total' ? '' : 'none';
+        $('divLabel').textContent = dm === 'perShare' ? '每股合計配息（元）' : '總共領到的配息（元）';
+        $('divLabel').setAttribute('for', dm === 'perShare' ? 'divPerShare' : 'divTotal');
+        $('benchBox').style.display = $('benchOn').checked ? '' : 'none';
+      }
+
+      function row(label, val, extra) {
+        return '<tr class="border-b border-gray-100"><td class="py-2 pr-3 text-gray-600">' + label + '</td><td class="py-2 pl-3 text-right font-medium text-gray-900 whitespace-nowrap">' + val + '</td></tr>' + (extra || '');
+      }
+      function table(title, rows, note) {
+        return '<div><p class="text-sm font-semibold text-gray-900 mb-2">' + title + '</p><div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><tbody>' + rows + '</tbody></table></div>' + (note ? '<p class="text-xs text-gray-400 mt-2 leading-relaxed">' + note + '</p>' : '') + '</div>';
+      }
+
+      function render() {
+        var res = computeTotalReturn(readRaw());
+        var noticeEl = $('notice');
+        var msgs = res.errors.map(function (e) { return e.msg; }).concat(res.notes.map(function (n) { return n.msg; }));
+        noticeEl.textContent = msgs.length ? '提示：' + msgs.join('；') + '。' : '';
+        if (!res.ok) {
+          $('cards').innerHTML = '';
+          $('detail').innerHTML = '';
+          $('insight').innerHTML = '<p class="font-semibold text-gray-900 mb-2">📌 還缺數字</p><p>請把買進價、現價與投入（金額或股數）填成大於 0 的數字，就會算出結果。</p>';
+          return;
+        }
+        var r = res.r, u = res.used;
+
+        $('cards').innerHTML =
+          '<div class="rounded-2xl border border-brand bg-brand/5 p-5"><div class="text-sm font-medium text-gray-600 mb-1">含息報酬</div>' +
+          '<div class="text-2xl font-bold text-gray-900">' + sgnPct(r.totalRetPct) + '</div>' +
+          '<div class="text-xs text-gray-500 mt-1">（市值 + 配息）÷ 投入 − 1</div></div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5"><div class="text-sm font-medium text-gray-600 mb-1">只看價格的報酬</div>' +
+          '<div class="text-2xl font-bold text-gray-900">' + sgnPct(r.priceRetPct) + '</div>' +
+          '<div class="text-xs text-gray-500 mt-1">現價 ÷ 買進價 − 1，配息貢獻 ' + pp(r.divContribPP) + ' 個百分點</div></div>' +
+          '<div class="rounded-2xl border border-gray-200 p-5"><div class="text-sm font-medium text-gray-600 mb-1">合計與投入的差額</div>' +
+          '<div class="text-2xl font-bold text-gray-900">' + (r.diff > 0 ? '+' : '') + wan(r.diff) + '</div>' +
+          '<div class="text-xs text-gray-500 mt-1">' + (r.diff > 0 ? '+' : '') + ntd(r.diff) + '</div></div>';
+
+        // 結論（中性、整數口語）
+        var p = [];
+        p.push('<p class="font-semibold text-gray-900 mb-2">📌 怎麼讀這個結果</p>');
+        p.push('<p class="mb-2">以每股 ' + u.buyPrice + ' 元買進、現價 ' + u.currentPrice + ' 元，只看價格的報酬約 ' + sgnPctInt(r.priceRetPct / 100) + '；加上領到的配息，含息報酬約 <strong>' + sgnPctInt(r.totalRetPct / 100) + '</strong>。市值約 ' + wan(r.mv) + '，領到的配息約 ' + wan(r.divTotal) + '，合計約 ' + wan(r.total) + '，投入約 ' + wan(r.invested) + '。</p>');
+        if (r.yieldBuy > 0) {
+          p.push('<p class="mb-2">年化配息率，分母用買進價約 ' + pctInt(r.yieldBuy) + '，用現價約 ' + pctInt(r.yieldNow) + '，兩者差約 ' + Math.abs(Math.round(r.yieldNowPct) - Math.round(r.yieldBuyPct)) + ' 個百分點。配息是一樣的，變的是拿來除的價格。</p>');
+        } else {
+          p.push('<p class="mb-2">最近一期配息填 0，所以年化配息率是 0%，下面用配息率反推的部分不適用。</p>');
+        }
+        if (r.annualLiving > 0) {
+          p.push('<p class="mb-2">如果每個月領 ' + ntd(u.living) + '，一年 ' + wan(r.annualLiving) + '，占現在市值約 ' + pctInt(r.wdOnMv) + '，占當初投入約 ' + pctInt(r.wdOnInvested) + '。用 3.5% 的提領率反推，月領這個數字要準備約 ' + wan(r.req35) + '。</p>');
+        }
+        if (r.bench) {
+          var gapWord = r.bench.gapPP > 0 ? '高' : r.bench.gapPP < 0 ? '低' : '相同';
+          p.push('<p class="mb-2">對照那一檔，同期同金額的含息報酬約 ' + sgnPctInt(r.bench.totalRetPct / 100) + (r.bench.gapPP === 0 ? '，兩邊相同。' : '，你這一檔比它' + gapWord + '約 ' + Math.abs(Math.round(r.bench.gapPP)) + ' 個百分點。') + '</p>');
+        }
+        p.push('<p class="text-gray-600">這些只是你填的數字算出來的結果，不判定好壞，也不是買賣建議。要不要繼續持有，看你當初為什麼買、它占整體資產多少。含息報酬告訴你資產有沒有回來，配息率告訴你它打算配多少，兩件事分開看。</p>');
+        $('insight').innerHTML = p.join('');
+
+        // 明細
+        var d = [];
+        d.push(table('1. 對帳單（元）',
+          row('投入（買進價 × 股數）', ntd(r.invested)) +
+          row('持有股數', (Math.round(r.shares * 100) / 100).toLocaleString('en-US') + ' 股') +
+          row('現在市值（現價 × 股數）', ntd(r.mv)) +
+          row('期間領到的配息（每股 ' + (Math.round(r.divPerShare * 1000) / 1000) + ' 元）', ntd(r.divTotal)) +
+          row('合計（市值 + 配息）', ntd(r.total)) +
+          row('合計與投入的差額', (r.diff > 0 ? '+' : '') + ntd(r.diff)) +
+          row('只看價格的報酬', sgnPct(r.priceRetPct)) +
+          row('含息報酬', sgnPct(r.totalRetPct)) +
+          row('配息貢獻（含息減價格）', pp(r.divContribPP) + ' 個百分點'),
+          '配息假設領出來放著，不再投入，也不計它之後的任何報酬或損失。'));
+
+        d.push(table('2. 年化配息率的兩種分母',
+          row('每期配息 × 每年次數（元／股）', (Math.round(u.lastDiv * u.freq * 10000) / 10000) + '（' + u.lastDiv + ' × ' + u.freq + '）') +
+          row('以買進價算（÷ ' + u.buyPrice + '）', pctPlain(r.yieldBuyPct)) +
+          row('以現價算（÷ ' + u.currentPrice + '）', pctPlain(r.yieldNowPct)) +
+          row('兩者相差', pp(r.yieldGapPP) + ' 個百分點') +
+          row('繼續領最近一期，一年約領', ntd(r.annualDivCash)),
+          '以現價算，等於「現在手上這筆資產，一年被配出多少比例」；以買進價算，是當初買的時候看到的數字。配息率只說明它打算配多少，不代表會一直這麼配，也不代表資產有沒有變多。'));
+
+        if (r.annualLiving > 0) {
+          var rr = '';
+          rr += row('一年生活費（每月 ' + ntd(u.living) + ' × 12）', ntd(r.annualLiving));
+          rr += row('占現在市值（提領率）', pctPlain(r.wdOnMvPct));
+          rr += row('占當初投入', pctPlain(r.wdOnInvestedPct));
+          rr += row('用 3.5% 提領率反推，需要的資產', ntd(r.req35));
+          rr += row('現在市值是它的', r.mvVs35 !== null ? pctPlain(pct1(r.mvVs35)) : '—');
+          rr += row('用配息率（現價算）反推，需要的資產', r.reqYieldNow !== null ? ntd(r.reqYieldNow) : '配息為 0，無法反推');
+          rr += row('用配息率（買進價算）反推，需要的資產', r.reqYieldBuy !== null ? ntd(r.reqYieldBuy) : '配息為 0，無法反推');
+          rr += row('3.5% 反推 ÷ 配息率（現價算）反推', r.multiple !== null ? round1(r.multiple).toFixed(1) + ' 倍' : '—');
+          rr += row('3.5% 反推 ÷ 配息率（買進價算）反推', r.multipleBuy !== null ? round1(r.multipleBuy).toFixed(1) + ' 倍' : '—');
+          d.push(table('3. 月領生活費：提領率與反推的資產', rr,
+            '兩種反推前提不同：配息率反推假設只領配息、每年領多少現金；3.5% 反推假設含息總報酬、賣一點股票來領。價格越低，配息率越高，用它反推的資產就越少，但手上的資產其實變少了。3.5% 是 EP61、EP62 用的例子，不是保證。'));
+        }
+
+        if (r.bench) {
+          d.push(table('4. 對照基準（同期、同金額）',
+            row('對照 只看價格的報酬', sgnPct(r.bench.priceRetPct)) +
+            row('對照 含息報酬', sgnPct(r.bench.totalRetPct)) +
+            row('你這一檔 含息報酬', sgnPct(r.totalRetPct)) +
+            row('差距（你 − 對照）', pp(r.bench.gapPP) + ' 個百分點') +
+            row('同金額放對照，合計約', ntd(r.bench.totalValue)) +
+            row('你這一檔合計 − 對照合計', (r.bench.gapValue > 0 ? '+' : '') + ntd(r.bench.gapValue)),
+            '起訖日、配息口徑要和你這一檔一致，比較才有意義；只算半年、單一起點的結果，不能推論以後。'));
+        } else if (r.benchError) {
+          d.push('<p class="text-sm text-amber-700">對照基準：' + r.benchError + '。</p>');
+        }
+        d.push('<p class="text-xs text-gray-400 leading-relaxed">稅與費用提示（不計入上面任何數字）：ETF 賣出證交稅 0.1%；配息若屬股利所得，單次給付達 2 萬元扣 2.11% 補充保費，各期所得類別以配息通知書為準；手續費另計。</p>');
+        $('detail').innerHTML = d.join('');
+      }
+
+      // 輸入中即時算；離開欄位（change）才把實際採用的值寫回
+      function writeBack() {
+        var res = computeTotalReturn(readRaw());
+        var u = res.used;
+        ['buyPrice','currentPrice','amount','shares','divPerShare','divTotal','lastDiv','freq','living','bBuy','bNow','bDiv'].forEach(function (k) {
+          var inp = $(k);
+          if (!inp || u[k] === null || u[k] === undefined) return;
+          var cur = toNum(inp.value);
+          if (isNaN(cur) || cur !== u[k]) {
+            // 空白的必填欄位不硬塞值，只保留提示
+            if (inp.value.trim() === '' && (k === 'buyPrice' || k === 'currentPrice' || k === 'amount' || k === 'shares' || k === 'bBuy' || k === 'bNow')) return;
+            inp.value = u[k];
+          }
+        });
+      }
+      ids.forEach(function (id) {
+        $(id).addEventListener('input', render);
+        $(id).addEventListener('change', function () { syncModes(); writeBack(); render(); });
+      });
+      syncModes();
+      render();
+    })();
+  </script>
+</BaseLayout>
