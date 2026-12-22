@@ -13,7 +13,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
       <p class="text-brand font-medium text-sm uppercase tracking-wide mb-2">Tools · 對應 EP73</p>
       <h1 class="text-3xl font-bold mb-3">失能缺口計算機</h1>
       <p class="text-gray-600 leading-relaxed">
-        買失能險之前，先算<strong>每個月還差多少錢、要撐幾年</strong>。
+        完全失能之後，<strong>每個月還差多少錢、要撐幾年</strong>？先算出來，再看保險和存款怎麼補。
         填入失能後的月開銷、勞保投保薪資和年資，算出勞保失能年金一個月多少、扣掉之後每個月差多少、撐 3 年、10 年和你要撐的年數總共多少；
         再看只領一次金能撐幾個月、加上看護費每個月要準備多少。
       </p>
@@ -294,13 +294,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
         if (r.tier !== null) {
           var tmap = {
             none: '你的勞保年金加其他收入已經蓋過月開銷，沒有缺口，不需要用資產去補。',
-            self: '你填的可動用資產 ' + wan(inp.assets) + ' 不低於撐 ' + inp.span + ' 年的總數 ' + wan(r.total) + '，<strong>可以考慮自己扛</strong>，失能險不是必要。',
+            self: '你填的可動用資產 ' + wan(inp.assets) + ' 不低於撐 ' + inp.span + ' 年的總數 ' + wan(r.total) + '，<strong>可以考慮自己扛</strong>，不一定要靠保險。',
             share: '你填的可動用資產 ' + wan(inp.assets) + ' 介於撐 ' + r.lowN + ' 年與撐 ' + inp.span + ' 年的總數之間，<strong>可以考慮保險補一部分、資產負責其餘</strong>，比例看你能承擔多少。',
             insure: '你填的可動用資產 ' + wan(inp.assets) + ' 不到撐 ' + r.lowN + ' 年的總數，<strong>資產撐不起，優先靠保險</strong>。'
           };
           items.push('<li>' + tmap[r.tier] + (inp.care !== null ? '（這個比較不含看護費；有照顧需求的人，門檻要往上調。）' : '') + '（這是示範怎麼判斷，不是建議，也不是商品推薦。）</li>');
         }
-        items.push('<li>買失能險真正要對的是<strong>每個月給你多少、最長給到幾歲、失能到什麼程度才賠</strong>，不是總保額；總數只是讓你有個規模的概念。這裡沒有算眷屬加給、折現、稅，也沒有算年金核定前的空窗期。</li>');
+        items.push('<li>看保單，要看<strong>生病賠不賠、每個月給還是只給一次、什麼程度才賠、保到幾歲</strong>，不是總保額。按月給付的失能扶助險現在很難買到新的，手上有舊保單的先不要解約。這裡沒有算眷屬加給、折現、稅，也沒有算年金核定前的空窗期。</li>');
         $('insight').innerHTML = '<p class="font-semibold text-gray-900 mb-2">📌 怎麼讀這個結果</p><ul class="list-disc pl-5 space-y-1 text-gray-700">' + items.join('') + '</ul>';
 
         var hasCare = r.compare.length > 0 && r.compare[0].withCare !== null;
